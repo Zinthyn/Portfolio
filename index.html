@@ -1,514 +1,1753 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ZINTHYN | Spec Ops Software Lead</title>
-    
+
+    <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sketch: ['Caveat', 'cursive'],
+                        display: ['Syne', 'sans-serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        paper: '#f6f3ec',
+                        paperLight: '#faf8f3',
+                        ink: '#141414',
+                        graphite: '#66635b',
+                        crimson: '#e62e2d',
+                        cobalt: '#2563eb',
+                        amberInk: '#f59e0b',
+                        emeraldInk: '#10b981',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts: Caveat, Syne, Plus Jakarta Sans, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+    <!-- Icons: FontAwesome & Devicons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;400;600;800&family=JetBrains+Mono:wght@100;400;700&display=swap" rel="stylesheet">
+
+    <!-- Three.js r128 & GSAP 3.12 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 
     <style>
         :root {
-            --accent: #ff0000;
-            --accent-glow: rgba(255, 0, 0, 0.5);
-            --bg-deep: #020205;
-            --bg-card: rgba(8, 8, 12, 0.98);
-            --border-dim: rgba(255, 255, 255, 0.03);
-            --border-bright: rgba(255, 255, 255, 0.1);
+            --paper: #f6f3ec;
+            --paper-light: #faf8f3;
+            --ink: #141414;
+            --graphite: #66635b;
+            --crimson: #e62e2d;
+            --cobalt: #2563eb;
+            --amber: #f59e0b;
+            --emerald: #10b981;
         }
 
-        html { scroll-behavior: smooth; background-color: var(--bg-deep); }
-        body { font-family: 'Plus Jakarta Sans', sans-serif; color: #d1d1d1; overflow-x: hidden; margin: 0; }
-        ::-webkit-scrollbar { width: 3px; }
-        ::-webkit-scrollbar-thumb { background: var(--accent); }
+        * { box-sizing: border-box; }
 
-        section {
-            min-height: 100vh;
-            padding: 100px 10%;
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--paper);
+            color: var(--ink);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Subtle Paper Grain Overlay */
+        .paper-grain {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 9000;
+            opacity: 0.045;
+            background-image: radial-gradient(#141414 0.75px, transparent 0.75px);
+            background-size: 16px 16px;
+        }
+
+        /* Full-Screen 3D WebGL Canvas */
+        #world-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            display: block;
+            touch-action: none;
+        }
+
+        /* Matrix Crimson Sketch Easter Egg Canvas */
+        #matrix-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 8800;
+            pointer-events: none;
+            display: none;
+        }
+
+        /* Hand-Drawn Sketch Card & Button System */
+        .sketch-card {
+            background: var(--paper-light);
+            border: 2px solid var(--ink);
+            box-shadow: 4px 4px 0 var(--ink);
+            border-radius: 14px 18px 15px 17px / 16px 14px 18px 15px;
+            transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, background-color 0.2s ease;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+        .sketch-card:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 6px 6px 0 var(--ink);
+        }
+
+        .sketch-btn {
+            background: var(--paper-light);
+            border: 2px solid var(--ink);
+            box-shadow: 3px 3px 0 var(--ink);
+            border-radius: 10px 12px 11px 13px / 12px 10px 13px 11px;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+            cursor: pointer;
+        }
+        .sketch-btn:hover {
+            transform: translate(-1.5px, -1.5px);
+            box-shadow: 4.5px 4.5px 0 var(--ink);
+        }
+        .sketch-btn:active {
+            transform: translate(1.5px, 1.5px);
+            box-shadow: 1px 1px 0 var(--ink);
+        }
+        .sketch-btn-ink {
+            background: var(--ink);
+            color: var(--paper-light);
+        }
+        .sketch-btn-ink:hover {
+            background: var(--crimson);
+            color: #ffffff;
+        }
+
+        /* Polaroid Taped Frame */
+        .polaroid-frame {
+            background: #ffffff;
+            border: 2px solid var(--ink);
+            box-shadow: 5px 5px 0 var(--ink);
+            padding: 10px 10px 32px 10px;
             position: relative;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            border-bottom: 1px solid var(--border-dim);
+            transform: rotate(-1.5deg);
+            transition: transform 0.3s ease;
         }
-
-        .mega-header {
-            font-size: clamp(3rem, 12vw, 10rem);
-            font-weight: 900;
-            line-height: 0.8;
-            letter-spacing: -0.06em;
-            text-transform: uppercase;
-            background: linear-gradient(180deg, #fff 20%, #444 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+        .polaroid-frame:hover {
+            transform: rotate(0deg) scale(1.015);
         }
-
-        .glass-panel {
-            background: var(--bg-card);
-            backdrop-filter: blur(40px);
-            border: 1px solid var(--border-bright);
-            transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .glass-panel:hover { border-color: var(--accent); box-shadow: 0 0 50px rgba(255, 0, 0, 0.1); }
-
-        .hero-banner {
+        .polaroid-tape {
             position: absolute;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: url('https://r2.fivemanage.com/EDoUhuyUhjzTsYZ23TvCO/banner_2.webp') center/cover no-repeat;
-            opacity: 0.15;
-            z-index: -1;
-            filter: saturate(0) brightness(0.5);
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%) rotate(2deg);
+            width: 84px;
+            height: 24px;
+            background: rgba(230, 46, 45, 0.22);
+            border: 1.5px dashed rgba(20, 20, 20, 0.45);
         }
 
-        .term-outer { background: #0d0d12; border: 1px solid var(--border-bright); border-radius: 12px; overflow: hidden; }
-        .term-head { background: #1a1b26; padding: 1rem 1.5rem; display: flex; justify-content: space-between; align-items: center; }
-        .code-area { padding: 2.5rem; font-family: 'JetBrains Mono', monospace; font-size: 14px; line-height: 1.7; }
-        .kw { color: #c678dd; } .fn { color: #61afef; } .st { color: #98c379; } .vr { color: #d19a66; } .num { color: #2b2b3b; margin-right: 20px; }
+        /* Room Overlay Container */
+        .room-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 40;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 88px 16px 108px 16px;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(24px);
+            transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+            -webkit-overflow-scrolling: touch;
+        }
+        .room-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
 
-        .scanline { width: 100%; height: 100px; z-index: 100; background: linear-gradient(transparent, rgba(255,0,0,0.02), transparent); position: fixed; animation: scan 10s linear infinite; pointer-events: none; }
-        @keyframes scan { from { top: -100px; } to { top: 100vh; } }
+        /* Custom Scrollbar inside Rooms */
+        .room-overlay::-webkit-scrollbar { width: 8px; }
+        .room-overlay::-webkit-scrollbar-track { background: rgba(20, 20, 20, 0.06); }
+        .room-overlay::-webkit-scrollbar-thumb { background: var(--ink); border-radius: 99px; border: 2px solid var(--paper); }
 
-        .project-card { cursor: pointer; transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
-        .project-card:hover { transform: translateY(-12px) scale(1.02); }
+        /* Custom Sketch Cursor (Desktop Only) */
+        #sketch-cursor {
+            position: fixed;
+            top: 0; left: 0;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        @media (pointer: fine) {
+            #sketch-cursor { display: flex; }
+        }
+        .cursor-ring {
+            width: 28px;
+            height: 28px;
+            border: 2px solid var(--ink);
+            border-radius: 50%;
+            background: rgba(246, 243, 236, 0.25);
+            transition: width 0.2s ease, height 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        #sketch-cursor.is-enter .cursor-ring {
+            width: 72px;
+            height: 72px;
+            background: var(--crimson);
+            border-color: var(--ink);
+            box-shadow: 3px 3px 0 var(--ink);
+        }
+        #sketch-cursor-label {
+            font-family: 'Syne', sans-serif;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            color: #ffffff;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+        }
+        #sketch-cursor.is-enter #sketch-cursor-label { opacity: 1; }
 
-        #project-modal { display: none; opacity: 0; transition: opacity 0.4s ease; }
-        #project-modal.active { display: flex; opacity: 1; }
+        /* Before / After Draggable Split Slider */
+        .compare-box {
+            position: relative;
+            overflow: hidden;
+            user-select: none;
+            touch-action: none;
+            border: 2px solid var(--ink);
+            border-radius: 12px;
+            box-shadow: 4px 4px 0 var(--ink);
+        }
+        .compare-after {
+            position: absolute;
+            inset: 0;
+            clip-path: inset(0 0 0 50%);
+        }
+        .compare-divider {
+            position: absolute;
+            top: 0; bottom: 0; left: 50%;
+            width: 3px;
+            background: var(--ink);
+            cursor: ew-resize;
+            z-index: 15;
+        }
+        .compare-knob {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 38px; height: 38px;
+            border-radius: 50%;
+            background: var(--crimson);
+            color: #ffffff;
+            border: 2px solid var(--ink);
+            box-shadow: 2px 2px 0 var(--ink);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
 
-        #matrix-canvas { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 9998; pointer-events: none; display: none; }
+        /* Preloader SVG Stroke Animation */
+        .ink-stroke-text {
+            fill: transparent;
+            stroke: #141414;
+            stroke-width: 2.2;
+            stroke-dasharray: 420;
+            stroke-dashoffset: 420;
+            animation: drawInk 2.1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        @keyframes drawInk {
+            0% { stroke-dashoffset: 420; fill: transparent; }
+            75% { stroke-dashoffset: 0; fill: transparent; }
+            100% { stroke-dashoffset: 0; fill: #141414; }
+        }
+
+        /* Modal Backdrop */
+        .modal-wrap {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease;
+        }
+        .modal-wrap.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .modal-wrap .modal-box {
+            transform: scale(0.94) translateY(10px);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .modal-wrap.open .modal-box {
+            transform: scale(1) translateY(0);
+        }
+
+        /* Stamped Seal Animation */
+        @keyframes stampIn {
+            0% { transform: scale(2.2) rotate(-18deg); opacity: 0; }
+            70% { transform: scale(0.95) rotate(-8deg); opacity: 1; }
+            100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+        }
+        .stamp-seal {
+            animation: stampIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
     </style>
 </head>
 <body>
 
+    <!-- Subtle Paper Grain Texture -->
+    <div class="paper-grain"></div>
+
+    <!-- Full-Screen Three.js 3D Sketch World -->
+    <canvas id="world-canvas"></canvas>
+
+    <!-- Matrix Crimson Sketch Rain Easter Egg -->
     <canvas id="matrix-canvas"></canvas>
-    <div class="scanline"></div>
 
-    <div class="fixed top-24 right-8 z-[1000] flex flex-col items-end gap-2 bg-black/60 p-4 rounded-xl border border-red-600/30 backdrop-blur-md shadow-2xl group hover:border-red-600 transition-all">
-        <div class="flex items-center gap-3">
-            <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-right">
-                <p class="text-red-500">Total Visitors</p>
-                <p class="text-white font-mono" id="view-count">0</p>
-            </div>
-            <i class="fa-solid fa-users text-red-600 text-sm"></i>
-        </div>
-        <div class="h-px w-full bg-white/10 my-1"></div>
-        <div class="flex items-center gap-3">
-            <div class="text-[10px] font-bold uppercase tracking-[0.2em] text-right">
-                <p class="text-red-500">Total Clicks</p>
-                <p class="text-white font-mono" id="click-count">0</p>
-            </div>
-            <i class="fa-solid fa-arrow-pointer text-red-600 text-sm"></i>
+    <!-- Custom Sketch Cursor -->
+    <div id="sketch-cursor">
+        <div class="cursor-ring">
+            <span id="sketch-cursor-label">ENTER</span>
         </div>
     </div>
 
-    <div class="fixed bottom-24 left-8 z-[1000] flex items-center gap-4 bg-black/60 p-3 rounded-xl border border-red-600/30 backdrop-blur-md shadow-2xl">
-        <button onclick="toggleMusic()" id="music-btn" class="w-12 h-12 rounded-full bg-red-600 flex items-center justify-center text-white hover:scale-110 transition shadow-[0_0_20px_rgba(255,0,0,0.5)]">
-            <i class="fa-solid fa-play" id="play-icon"></i>
+    <!-- ======================================================================
+         HAND-DRAWN SVG PRELOADER
+         ====================================================================== -->
+    <div id="preloader" class="fixed inset-0 z-[9500] bg-[#f6f3ec] flex flex-col items-center justify-center p-6 transition-opacity duration-500">
+        <div class="max-w-md w-full text-center flex flex-col items-center">
+            <p class="font-sketch text-2xl text-[#66635b] mb-2">Sketchbook // Vol. 03</p>
+
+            <svg viewBox="0 0 420 96" class="w-full max-w-[360px] h-auto mb-4" aria-label="ZINTHYN">
+                <text x="50%" y="68" text-anchor="middle" font-family="Syne, sans-serif" font-weight="800" font-size="64" letter-spacing="-2" class="ink-stroke-text">ZINTHYN.</text>
+                <path d="M 48 84 Q 210 74 372 86" fill="none" stroke="#e62e2d" stroke-width="4" stroke-linecap="round" stroke-dasharray="340" stroke-dashoffset="340" style="animation: drawInk 1.4s 0.7s ease forwards;" />
+            </svg>
+
+            <p class="font-mono text-xs uppercase tracking-[0.22em] text-[#66635b] mb-6">
+                Spec Ops Software Lead &bull; 3D Sketch World
+            </p>
+
+            <!-- Ink Progress Bar -->
+            <div class="w-56 h-3 border-2 border-[#141414] rounded-full overflow-hidden bg-[#faf8f3] mb-2 p-0.5">
+                <div id="preload-bar" class="h-full bg-[#e62e2d] rounded-full transition-all duration-150" style="width: 0%;"></div>
+            </div>
+            <div id="preload-pct" class="font-mono text-xs font-bold text-[#141414] mb-7">0%</div>
+
+            <button id="enter-btn" onclick="enterCorridor()" class="sketch-btn sketch-btn-ink px-7 py-3 font-display font-extrabold text-sm tracking-wider uppercase opacity-0 pointer-events-none transition-opacity duration-300">
+                Enter Corridor &rarr;
+            </button>
+        </div>
+    </div>
+
+    <!-- ======================================================================
+         MINIMAL TOP HUD
+         ====================================================================== -->
+    <header class="fixed top-0 inset-x-0 z-[100] px-4 sm:px-6 py-3.5 pointer-events-none">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
+            <!-- Top-Left: Avatar + Wordmark -->
+            <button onclick="exitToCorridor(0)" class="pointer-events-auto sketch-btn px-3 py-1.5 flex items-center gap-2.5 shrink-0">
+                <img src="https://r2.fivemanage.com/EDoUhuyUhjzTsYZ23TvCO/logo.png.png"
+                     onerror="this.src='https://placehold.co/64x64/141414/f6f3ec?text=Z'"
+                     class="w-7 h-7 rounded-full border-2 border-[#141414] object-cover"
+                     alt="Zinthyn">
+                <span class="font-display font-extrabold text-sm sm:text-base tracking-tight text-[#141414]">ZINTHYN<span class="text-[#e62e2d]">.</span></span>
+            </button>
+
+            <!-- Top-Center/Right: Pill Navigation + Audio -->
+            <div class="pointer-events-auto flex items-center gap-2 flex-wrap justify-end">
+                <nav class="hidden md:flex items-center gap-1.5 bg-[#faf8f3] border-2 border-[#141414] shadow-[3px_3px_0_#141414] rounded-full px-2 py-1">
+                    <button onclick="exitToCorridor()" data-nav="corridor" class="nav-pill px-3 py-1 rounded-full font-mono text-xs font-bold bg-[#141414] text-[#faf8f3] transition">Corridor</button>
+                    <button onclick="navigateToRoom('about')" data-nav="about" class="nav-pill px-3 py-1 rounded-full font-mono text-xs font-bold text-[#141414] hover:bg-[#e62e2d]/15 transition">About</button>
+                    <button onclick="navigateToRoom('studio')" data-nav="studio" class="nav-pill px-3 py-1 rounded-full font-mono text-xs font-bold text-[#141414] hover:bg-[#2563eb]/15 transition">Studio</button>
+                    <button onclick="navigateToRoom('gallery')" data-nav="gallery" class="nav-pill px-3 py-1 rounded-full font-mono text-xs font-bold text-[#141414] hover:bg-[#f59e0b]/20 transition">Gallery</button>
+                    <button onclick="navigateToRoom('contact')" data-nav="contact" class="nav-pill px-3 py-1 rounded-full font-mono text-xs font-bold text-[#141414] hover:bg-[#10b981]/20 transition">Contact</button>
+                </nav>
+
+                <!-- Mobile Room Switcher -->
+                <button onclick="toggleMobileNav()" class="md:hidden sketch-btn px-3 py-2 font-mono text-xs font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-compass text-[#e62e2d]"></i>
+                    <span>Rooms</span>
+                </button>
+
+                <!-- Sound / Music Toggle -->
+                <button onclick="toggleSound()" id="sound-btn" class="sketch-btn px-3 py-2 font-mono text-xs font-bold flex items-center gap-1.5" title="Toggle Tactical Audio & SFX">
+                    <i id="sound-icon" class="fa-solid fa-volume-xmark text-[#66635b]"></i>
+                    <span class="hidden sm:inline" id="sound-label">Sound</span>
+                </button>
+                <div id="yt-player" class="hidden"></div>
+            </div>
+        </div>
+
+        <!-- Mobile Nav Popover -->
+        <div id="mobile-nav" class="hidden md:hidden pointer-events-auto mt-2 ml-auto max-w-[220px] sketch-card p-2 flex flex-col gap-1">
+            <button onclick="exitToCorridor(); toggleMobileNav(false);" class="px-3 py-2 rounded-lg text-left font-mono text-xs font-bold hover:bg-[#141414] hover:text-white transition">Corridor</button>
+            <button onclick="navigateToRoom('about'); toggleMobileNav(false);" class="px-3 py-2 rounded-lg text-left font-mono text-xs font-bold hover:bg-[#e62e2d] hover:text-white transition">01 // About</button>
+            <button onclick="navigateToRoom('studio'); toggleMobileNav(false);" class="px-3 py-2 rounded-lg text-left font-mono text-xs font-bold hover:bg-[#2563eb] hover:text-white transition">02 // Studio</button>
+            <button onclick="navigateToRoom('gallery'); toggleMobileNav(false);" class="px-3 py-2 rounded-lg text-left font-mono text-xs font-bold hover:bg-[#f59e0b] hover:text-white transition">03 // Gallery</button>
+            <button onclick="navigateToRoom('contact'); toggleMobileNav(false);" class="px-3 py-2 rounded-lg text-left font-mono text-xs font-bold hover:bg-[#10b981] hover:text-white transition">04 // Contact</button>
+        </div>
+    </header>
+
+    <!-- ======================================================================
+         BOTTOM-LEFT TELEMETRY STAMP + MATRIX EASTER EGG
+         ====================================================================== -->
+    <div class="fixed bottom-4 left-4 z-[90] hidden sm:flex items-center gap-2.5 bg-[#faf8f3]/95 border-2 border-[#141414] shadow-[3px_3px_0_#141414] rounded-xl px-3 py-2 font-mono text-[11px]">
+        <span class="flex items-center gap-1.5 font-bold text-[#141414]">
+            <span class="w-2 h-2 rounded-full bg-[#10b981] animate-pulse"></span>
+            <span id="ping-text">STATUS: 12ms</span>
+        </span>
+        <span class="text-[#141414]/30">|</span>
+        <span class="text-[#66635b]">V: <strong id="view-count" class="text-[#141414]">1,743</strong></span>
+        <span class="text-[#141414]/30">|</span>
+        <span class="text-[#66635b]">C: <strong id="click-count" class="text-[#141414] transition-colors">3,244</strong></span>
+        <button onclick="triggerMatrixRain()" title="Ink Matrix Easter Egg (Press M)" class="ml-1 w-6 h-6 rounded-md border border-[#141414]/30 hover:bg-[#e62e2d] hover:text-white hover:border-[#141414] flex items-center justify-center transition">
+            <i class="fa-solid fa-droplet text-[10px]"></i>
         </button>
-        <div class="text-[10px] font-bold uppercase tracking-[0.2em] leading-tight">
-            <p class="text-red-500 mb-1">Tactical Audio</p>
-            <p class="text-white/40" id="track-status">Status: Standby</p>
-        </div>
-        <div id="yt-player" class="hidden"></div>
     </div>
 
-    <nav class="fixed top-0 w-full z-[1000] flex justify-between items-center px-8 py-6 bg-black/80 backdrop-blur-md border-b border-white/5">
-        <div class="flex items-center gap-4">
-            <img src="https://r2.fivemanage.com/EDoUhuyUhjzTsYZ23TvCO/logo.png.png" class="h-10 w-10 rounded-full border border-red-600 shadow-[0_0_10px_rgba(255,0,0,0.5)]" alt="Zinthyn Logo">
-            <span class="text-xl font-black tracking-tighter text-white uppercase">Zinthyn</span>
+    <!-- ======================================================================
+         BOTTOM-CENTER CORRIDOR GUIDE / EXIT BUTTON
+         ====================================================================== -->
+    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 z-[90] w-[92vw] sm:w-auto flex justify-center pointer-events-none">
+        <!-- Corridor Depth Scrubber -->
+        <div id="corridor-guide" class="pointer-events-auto bg-[#faf8f3]/95 border-2 border-[#141414] shadow-[3px_3px_0_#141414] rounded-2xl px-4 py-2.5 flex flex-col items-center gap-1.5 min-w-[260px] max-w-[360px]">
+            <div class="flex items-center justify-between w-full font-mono text-[10px] font-bold uppercase tracking-wider text-[#141414]">
+                <span>Scroll to Walk</span>
+                <span class="text-[#e62e2d]">Click Any Door</span>
+            </div>
+            <input id="corridor-scrubber" type="range" min="0" max="100" value="0" step="0.5"
+                   class="w-full accent-[#e62e2d] cursor-pointer h-1.5 bg-[#141414]/15 rounded-lg">
         </div>
-        <div class="hidden lg:flex gap-8 text-[10px] font-bold uppercase tracking-[0.3em] text-gray-400">
-            <a href="#home" class="hover:text-red-500 transition">Homepage</a>
-            <a href="#about" class="hover:text-red-500 transition">About Me</a>
-            <a href="#arsenal" class="hover:text-red-500 transition">Skills</a>
-            <a href="#presets" class="hover:text-red-500 transition">Presets</a>
-            <a href="#projects" class="hover:text-red-500 transition">Projects</a>
-            <a href="#contact" class="hover:text-red-500 transition">Contact Me</a>
-        </div>
-        <div id="ping" class="mono text-[10px] text-red-600 font-bold hidden md:block">STATUS: 12ms // ENCRYPTED</div>
-    </nav>
 
-    <div id="project-modal" class="fixed inset-0 z-[10000] bg-black/95 items-center justify-center p-6 backdrop-blur-2xl">
-        <div class="glass-panel max-w-3xl w-full p-12 relative border-t-8 border-t-red-600 shadow-[0_0_100px_rgba(255,0,0,0.1)]">
-            <button onclick="closeModal()" class="absolute top-8 right-8 text-red-600 hover:text-white transition"><i class="fa-solid fa-xmark text-3xl"></i></button>
-            <p class="text-red-600 font-mono text-xs mb-4 uppercase tracking-[0.5em] font-bold">System_Decryption_Complete</p>
-            <h4 class="text-6xl font-black italic text-white mb-8 uppercase tracking-tighter" id="modal-title">Project Name</h4>
-            <div class="h-px w-full bg-white/10 mb-8"></div>
-            <p class="text-gray-400 text-xl leading-relaxed mb-10" id="modal-desc">Detailed project description goes here.</p>
-            <div id="modal-tech" class="flex flex-wrap gap-4"></div>
+        <!-- Exit to Corridor Button (Visible when inside a Room) -->
+        <button id="exit-room-btn" onclick="exitToCorridor()" class="hidden pointer-events-auto sketch-btn sketch-btn-ink px-6 py-2.5 font-display font-extrabold text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2">
+            <span>&larr; Back to Corridor</span>
+        </button>
+    </div>
+
+    <!-- ======================================================================
+         TOAST NOTIFICATION
+         ====================================================================== -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[9600] bg-[#141414] text-[#faf8f3] border-2 border-[#141414] shadow-[4px_4px_0_#e62e2d] rounded-full px-5 py-2 font-mono text-xs font-bold opacity-0 pointer-events-none -translate-y-2 transition-all duration-200">
+        Copied!
+    </div>
+
+    <!-- ======================================================================
+         ROOM 01 — ABOUT ROOM (PAPER AIRPLANE FLIGHT)
+         ====================================================================== -->
+    <section id="room-about" class="room-overlay" aria-label="About Room">
+        <div class="max-w-5xl mx-auto">
+            <div class="sketch-card p-6 sm:p-10 bg-[#faf8f3]/95 backdrop-blur-sm">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#141414] pb-4 mb-8">
+                    <div>
+                        <span class="font-sketch text-2xl text-[#e62e2d] font-bold block leading-none">Room 01 // Paper Airplane Flight</span>
+                        <h1 class="font-display text-3xl sm:text-5xl font-extrabold text-[#141414] tracking-tight mt-1">ABOUT // TOBII</h1>
+                    </div>
+                    <span class="px-3 py-1 rounded-full border-2 border-[#141414] bg-[#e62e2d] text-white font-mono text-xs font-bold">44.7866° N &bull; SERBIA</span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center mb-10">
+                    <!-- Left Bio -->
+                    <div class="lg:col-span-7 min-w-0">
+                        <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#141414] mb-4">
+                            Spec Ops Software Lead &amp; Systems Architect.
+                        </h2>
+                        <p class="text-[#141414]/85 text-base leading-relaxed mb-4">
+                            My name is <strong class="text-[#141414]">Tobii (Zinthyn)</strong>. Based in Serbia, I operate at the intersection of game development and enterprise architecture — building high-concurrency kernels and immersive digital ecosystems.
+                        </p>
+                        <p class="text-[#66635b] text-sm sm:text-base leading-relaxed mb-6">
+                            With <strong class="text-[#141414]">2.5+ years of active duty</strong> in the field, I solve complex scaling problems, harden mission-critical servers, and engineer resilient infrastructure.
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="sketch-card p-4 bg-[#f6f3ec]">
+                                <span class="font-mono text-[10px] uppercase tracking-wider text-[#66635b] block">Active Duty</span>
+                                <span class="font-display text-2xl font-extrabold text-[#141414]">2.5+ Yrs</span>
+                            </div>
+                            <div class="sketch-card p-4 bg-[#f6f3ec]">
+                                <span class="font-mono text-[10px] uppercase tracking-wider text-[#66635b] block">Coordinates</span>
+                                <span class="font-display text-2xl font-extrabold text-[#141414]">Serbia</span>
+                            </div>
+                            <div class="sketch-card p-4 bg-[#f6f3ec]">
+                                <span class="font-mono text-[10px] uppercase tracking-wider text-[#66635b] block">Reliability</span>
+                                <span class="font-display text-2xl font-extrabold text-[#e62e2d]">99.9%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Polaroid Portrait -->
+                    <div class="lg:col-span-5 flex justify-center">
+                        <div class="polaroid-frame max-w-xs w-full">
+                            <div class="polaroid-tape"></div>
+                            <div class="aspect-[4/4] overflow-hidden border-2 border-[#141414] bg-[#141414]">
+                                <img src="https://r2.fivemanage.com/EDoUhuyUhjzTsYZ23TvCO/chiller.png"
+                                     onerror="this.src='https://placehold.co/500x500/f6f3ec/141414?text=TOBII'"
+                                     class="w-full h-full object-cover grayscale hover:grayscale-0 transition duration-500"
+                                     alt="Tobii Zinthyn">
+                            </div>
+                            <p class="font-sketch text-xl font-bold text-center text-[#141414] mt-3 leading-none">Tobii // Belgrade Sector</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Redpanda Spotlight -->
+                <div class="sketch-card p-6 bg-[#f6f3ec] flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+                    <div class="flex flex-col sm:flex-row items-start sm:items-center gap-4 min-w-0">
+                        <img src="https://r2.fivemanage.com/EDoUhuyUhjzTsYZ23TvCO/red-panda-logo-design-style-vector.jpg"
+                             onerror="this.src='https://placehold.co/96x96/e62e2d/ffffff?text=RP'"
+                             class="w-16 h-16 rounded-xl border-2 border-[#141414] object-cover shrink-0"
+                             alt="Redpanda Logo">
+                        <div class="min-w-0">
+                            <span class="font-sketch text-xl text-[#e62e2d] font-bold block leading-none mb-1">Partner Spotlight</span>
+                            <h3 class="font-display text-xl font-extrabold text-[#141414] mb-1">Be a Redpanda</h3>
+                            <p class="text-[#66635b] text-sm leading-relaxed">
+                                Join a diverse, fully remote team with members in 17+ countries, and a culture based on trust, transparency, communication, and kindness.
+                            </p>
+                        </div>
+                    </div>
+                    <a href="https://www.redpanda.com" target="_blank" rel="noopener noreferrer"
+                       class="sketch-btn sketch-btn-ink px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider shrink-0">
+                        Join the Fleet &rarr;
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         ROOM 02 — STUDIO ROOM (ARSENAL, KERNEL & SHOWREEL)
+         ====================================================================== -->
+    <section id="room-studio" class="room-overlay" aria-label="Studio Room">
+        <div class="max-w-5xl mx-auto">
+            <div class="sketch-card p-6 sm:p-10 bg-[#faf8f3]/95 backdrop-blur-sm">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#141414] pb-4 mb-8">
+                    <div>
+                        <span class="font-sketch text-2xl text-[#2563eb] font-bold block leading-none">Room 02 // Blueprint Workshop</span>
+                        <h1 class="font-display text-3xl sm:text-5xl font-extrabold text-[#141414] tracking-tight mt-1">STUDIO // ARSENAL</h1>
+                    </div>
+                    <span class="px-3 py-1 rounded-full border-2 border-[#141414] bg-[#2563eb] text-white font-mono text-xs font-bold">06 CORE MODULES</span>
+                </div>
+
+                <!-- 6 Technical Arsenal Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-10">
+                    <div class="sketch-card p-5 bg-[#f6f3ec]">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-mono text-xs font-bold text-[#2563eb]">01</span>
+                            <div class="flex gap-2 text-xl"><i class="devicon-lua-plain colored"></i><i class="devicon-typescript-plain colored"></i></div>
+                        </div>
+                        <h3 class="font-display text-lg font-extrabold text-[#141414] mb-1">Backend Game Dev</h3>
+                        <p class="text-[#66635b] text-sm">FiveM (Lua) &amp; alt:V (TS) Specialist.</p>
+                    </div>
+                    <div class="sketch-card p-5 bg-[#f6f3ec]">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-mono text-xs font-bold text-[#2563eb]">02</span>
+                            <div class="flex gap-2 text-xl"><i class="devicon-nodejs-plain colored"></i><i class="devicon-javascript-plain colored"></i></div>
+                        </div>
+                        <h3 class="font-display text-lg font-extrabold text-[#141414] mb-1">JS &amp; TS Ecosystem</h3>
+                        <p class="text-[#66635b] text-sm">Node.js, Discord.js, and Scalable Logic.</p>
+                    </div>
+                    <div class="sketch-card p-5 bg-[#f6f3ec]">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-mono text-xs font-bold text-[#2563eb]">03</span>
+                            <div class="flex gap-2 text-xl"><i class="devicon-csharp-plain colored"></i><i class="devicon-java-plain colored"></i><i class="devicon-php-plain colored"></i></div>
+                        </div>
+                        <h3 class="font-display text-lg font-extrabold text-[#141414] mb-1">API &amp; App Design</h3>
+                        <p class="text-[#66635b] text-sm">Robust Microservices via C#, Java, &amp; PHP.</p>
+                    </div>
+                    <div class="sketch-card p-5 bg-[#f6f3ec]">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-mono text-xs font-bold text-[#2563eb]">04</span>
+                            <div class="flex gap-2 text-xl"><i class="devicon-mongodb-plain colored"></i><i class="devicon-mysql-plain colored"></i></div>
+                        </div>
+                        <h3 class="font-display text-lg font-extrabold text-[#141414] mb-1">Database Architecture</h3>
+                        <p class="text-[#66635b] text-sm">NoSQL &amp; Relational Cluster Scaling (MongoDB, MySQL).</p>
+                    </div>
+                    <div class="sketch-card p-5 bg-[#f6f3ec]">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-mono text-xs font-bold text-[#2563eb]">05</span>
+                            <div class="flex gap-2 text-xl"><i class="devicon-docker-plain colored"></i><i class="devicon-kubernetes-plain colored"></i></div>
+                        </div>
+                        <h3 class="font-display text-lg font-extrabold text-[#141414] mb-1">Cloud Infrastructure</h3>
+                        <p class="text-[#66635b] text-sm">Docker, Kubernetes &amp; High Availability.</p>
+                    </div>
+                    <div class="sketch-card p-5 bg-[#f6f3ec]">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="font-mono text-xs font-bold text-[#e62e2d]">06</span>
+                            <div class="flex gap-2 text-xl"><i class="fa-solid fa-shield-halved text-[#e62e2d]"></i><i class="fa-solid fa-user-secret text-[#141414]"></i></div>
+                        </div>
+                        <h3 class="font-display text-lg font-extrabold text-[#141414] mb-1">Cyber Security</h3>
+                        <p class="text-[#66635b] text-sm">Hardening &amp; Exploit Mitigation.</p>
+                    </div>
+                </div>
+
+                <!-- Kernel_Init.lua Sketchbook Terminal + Showreel -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                    <!-- Kernel Terminal -->
+                    <div class="lg:col-span-5 sketch-card overflow-hidden bg-[#141414] text-[#faf8f3]">
+                        <div class="px-4 py-3 border-b border-white/15 flex items-center justify-between gap-2 bg-[#1f1f1f]">
+                            <span class="font-mono text-xs font-bold text-[#faf8f3] truncate">Kernel_Init.lua</span>
+                            <button onclick="runKernelBoot()" class="px-3 py-1 rounded-lg bg-[#e62e2d] hover:bg-[#ff3b3a] text-white font-mono text-[11px] font-bold transition shrink-0">
+                                <i class="fa-solid fa-play mr-1 text-[9px]"></i>Run Boot Sequence
+                            </button>
+                        </div>
+                        <div class="p-4 font-mono text-xs leading-7 overflow-x-auto">
+                            <div><span class="text-zinc-500 mr-3">01</span><span class="text-[#ff6b6b]">local</span> System = <span class="text-[#60a5fa]">require</span>(<span class="text-[#34d399]">'core'</span>)</div>
+                            <div><span class="text-zinc-500 mr-3">02</span><span class="text-[#ff6b6b]">function</span> Zinthyn:<span class="text-[#60a5fa]">Boot</span>()</div>
+                            <div class="pl-4"><span class="text-zinc-500 mr-3">03</span><span class="text-[#60a5fa]">print</span>(<span class="text-[#34d399]">"Establishing Uplink..."</span>)</div>
+                            <div class="pl-4"><span class="text-zinc-500 mr-3">04</span><span class="text-[#ff6b6b]">self</span>.Status = <span class="text-[#34d399]">"ACTIVE"</span></div>
+                            <div class="pl-4"><span class="text-zinc-500 mr-3">05</span><span class="text-[#ff6b6b]">self</span>.Location = <span class="text-[#34d399]">"Serbia"</span></div>
+                            <div><span class="text-zinc-500 mr-3">06</span><span class="text-[#ff6b6b]">end</span></div>
+                        </div>
+                        <div id="kernel-output" class="hidden border-t border-white/15 bg-black/60 px-4 py-3 font-mono text-[11px] space-y-1"></div>
+                    </div>
+
+                    <!-- Mission Briefing Showreel -->
+                    <div class="lg:col-span-7 sketch-card p-3 bg-[#f6f3ec]">
+                        <div class="flex items-center justify-between mb-2 px-1">
+                            <span class="font-sketch text-xl font-bold text-[#141414]">Mission Briefing // Showreel</span>
+                            <span class="font-mono text-[10px] uppercase font-bold text-[#e62e2d]">HD Feed</span>
+                        </div>
+                        <div class="aspect-video w-full rounded-lg overflow-hidden border-2 border-[#141414] bg-black">
+                            <iframe class="w-full h-full"
+                                    src="https://www.youtube.com/embed/7jOA6sp0-40"
+                                    title="Zinthyn Showreel"
+                                    frameborder="0"
+                                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                                    allowfullscreen></iframe>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         ROOM 03 — GALLERY ROOM (PROJECTS, GRAPHIC PRESETS & DATABANK)
+         ====================================================================== -->
+    <section id="room-gallery" class="room-overlay" aria-label="Gallery Room">
+        <div class="max-w-5xl mx-auto">
+            <div class="sketch-card p-6 sm:p-10 bg-[#faf8f3]/95 backdrop-blur-sm">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#141414] pb-4 mb-6">
+                    <div>
+                        <span class="font-sketch text-2xl text-[#f59e0b] font-bold block leading-none">Room 03 // Exhibition Hall</span>
+                        <h1 class="font-display text-3xl sm:text-5xl font-extrabold text-[#141414] tracking-tight mt-1">GALLERY // PROJECTS</h1>
+                    </div>
+
+                    <!-- Filter Tabs -->
+                    <div class="flex flex-wrap gap-1.5">
+                        <button onclick="filterProjects('all', this)" class="proj-tab sketch-btn sketch-btn-ink px-3 py-1.5 font-mono text-xs font-bold">All</button>
+                        <button onclick="filterProjects('systems', this)" class="proj-tab sketch-btn px-3 py-1.5 font-mono text-xs font-bold">Systems</button>
+                        <button onclick="filterProjects('security', this)" class="proj-tab sketch-btn px-3 py-1.5 font-mono text-xs font-bold">Security</button>
+                        <button onclick="filterProjects('visuals', this)" class="proj-tab sketch-btn px-3 py-1.5 font-mono text-xs font-bold">Visuals</button>
+                    </div>
+                </div>
+
+                <!-- 6 Technical Projects Grid -->
+                <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-12"></div>
+
+                <!-- Graphic Presets Showcase (Before / After Split Slider) -->
+                <div class="border-t-2 border-[#141414] pt-8 mb-10">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+                        <div class="lg:col-span-7">
+                            <div id="compare-box" class="compare-box aspect-[16/10] w-full bg-[#141414]">
+                                <img src="https://r2.fivemanage.com/EDoUhuyUhjzTsYZ23TvCO/image.png"
+                                     onerror="this.src='https://placehold.co/800x500/f6f3ec/141414?text=ORIGINAL'"
+                                     class="w-full h-full object-cover grayscale-[45%] brightness-90 contrast-90"
+                                     alt="Original" draggable="false">
+                                <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-md bg-[#faf8f3] border-2 border-[#141414] font-mono text-[10px] font-bold uppercase">Original</span>
+
+                                <div id="compare-after" class="compare-after">
+                                    <img src="https://r2.fivemanage.com/EDoUhuyUhjzTsYZ23TvCO/image.png"
+                                         onerror="this.src='https://placehold.co/800x500/e62e2d/ffffff?text=ZINTHYN+PRESET'"
+                                         class="w-full h-full object-cover brightness-110 contrast-125 saturate-150"
+                                         alt="Zinthyn Preset" draggable="false">
+                                </div>
+                                <span class="absolute top-3 right-3 z-10 px-2.5 py-1 rounded-md bg-[#e62e2d] text-white border-2 border-[#141414] font-mono text-[10px] font-bold uppercase">Zinthyn Preset</span>
+
+                                <div id="compare-divider" class="compare-divider">
+                                    <div class="compare-knob"><i class="fa-solid fa-arrows-left-right text-xs"></i></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="lg:col-span-5 min-w-0">
+                            <span class="font-sketch text-2xl text-[#e62e2d] font-bold block leading-none mb-1">Visual Modding</span>
+                            <h2 class="font-display text-2xl sm:text-3xl font-extrabold text-[#141414] mb-3">Graphic Presets.</h2>
+                            <p class="text-[#66635b] text-sm leading-relaxed mb-4">
+                                Drag the ink divider to compare vanilla lighting against my custom NVE / QuantV configurations.
+                            </p>
+                            <ul class="space-y-2 font-mono text-xs font-bold text-[#141414]">
+                                <li><i class="fa-solid fa-check text-[#e62e2d] mr-2"></i>Custom Shaders &amp; Raytracing</li>
+                                <li><i class="fa-solid fa-check text-[#e62e2d] mr-2"></i>High-Perf Color Correction</li>
+                                <li><i class="fa-solid fa-check text-[#e62e2d] mr-2"></i>Dynamic Weather LUTs</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Databank Photo Strip -->
+                <div class="border-t-2 border-[#141414] pt-8">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="font-display text-xl font-extrabold text-[#141414]">Databank Photo Strip</h3>
+                        <span class="font-sketch text-lg text-[#66635b]">Hover for color &bull; Click to expand</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <button onclick="openLightbox('https://r2.fivemanage.com/EDoUhuyUhjzTsYZ23TvCO/content.png', 'Databank // 01 Content')" class="sketch-card overflow-hidden aspect-[4/3] group p-1.5 bg-white">
+                            <img src="https://r2.fivemanage.com/EDoUhuyUhjzTsYZ23TvCO/content.png"
+                                 onerror="this.src='https://placehold.co/600x450/f6f3ec/141414?text=CONTENT'"
+                                 class="w-full h-full object-cover rounded-lg grayscale group-hover:grayscale-0 transition duration-500" alt="Content">
+                        </button>
+                        <button onclick="openLightbox('https://r2.fivemanage.com/EDoUhuyUhjzTsYZ23TvCO/biker.png', 'Databank // 02 Biker')" class="sketch-card overflow-hidden aspect-[4/3] group p-1.5 bg-white">
+                            <img src="https://r2.fivemanage.com/EDoUhuyUhjzTsYZ23TvCO/biker.png"
+                                 onerror="this.src='https://placehold.co/600x450/f6f3ec/141414?text=BIKER'"
+                                 class="w-full h-full object-cover rounded-lg grayscale group-hover:grayscale-0 transition duration-500" alt="Biker">
+                        </button>
+                        <button onclick="openLightbox('https://r2.fivemanage.com/EDoUhuyUhjzTsYZ23TvCO/yas.png', 'Databank // 03 Yas')" class="sketch-card overflow-hidden aspect-[4/3] group p-1.5 bg-white">
+                            <img src="https://r2.fivemanage.com/EDoUhuyUhjzTsYZ23TvCO/yas.png"
+                                 onerror="this.src='https://placehold.co/600x450/f6f3ec/141414?text=YAS'"
+                                 class="w-full h-full object-cover rounded-lg grayscale group-hover:grayscale-0 transition duration-500" alt="Yas">
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         ROOM 04 — CONTACT ROOM (CLOUD UPLINK)
+         ====================================================================== -->
+    <section id="room-contact" class="room-overlay" aria-label="Contact Room">
+        <div class="max-w-4xl mx-auto">
+            <div class="sketch-card p-6 sm:p-10 bg-[#faf8f3]/95 backdrop-blur-sm">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#141414] pb-4 mb-8">
+                    <div>
+                        <span class="font-sketch text-2xl text-[#10b981] font-bold block leading-none">Room 04 // Cloud Uplink</span>
+                        <h1 class="font-display text-3xl sm:text-5xl font-extrabold text-[#141414] tracking-tight mt-1">CONTACT // UPLINK</h1>
+                    </div>
+                    <span class="px-3 py-1 rounded-full border-2 border-[#141414] bg-[#10b981] text-white font-mono text-xs font-bold">OPERATING @ REDPANDA DATA</span>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    <!-- Left Direct Links -->
+                    <div class="lg:col-span-5 min-w-0">
+                        <h2 class="font-display text-2xl font-extrabold text-[#141414] mb-3">Initialize Sequence.</h2>
+                        <p class="text-[#66635b] text-sm leading-relaxed mb-6">
+                            Operating <strong class="text-[#141414]">@ RedPanda Data</strong>. To establish a secure engineering handshake for mission-critical infrastructure, use the protocols below.
+                        </p>
+
+                        <div class="flex flex-col gap-3">
+                            <button onclick="copyDiscord()" class="sketch-btn sketch-btn-ink px-5 py-3.5 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-between">
+                                <span class="flex items-center gap-2.5"><i class="fa-brands fa-discord text-base"></i> Discord: Zinthyn.</span>
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                            <a href="https://github.com/Zinthyn" target="_blank" rel="noopener noreferrer"
+                               class="sketch-btn px-5 py-3.5 font-mono text-xs font-bold uppercase tracking-wider flex items-center justify-between text-[#141414]">
+                                <span class="flex items-center gap-2.5"><i class="fa-brands fa-github text-base"></i> GitHub // Zinthyn</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Right Quick Transmission Postcard -->
+                    <div class="lg:col-span-7 sketch-card p-6 bg-[#f6f3ec] relative">
+                        <div class="flex items-center justify-between border-b-2 border-dashed border-[#141414]/30 pb-3 mb-4">
+                            <span class="font-sketch text-2xl font-bold text-[#141414]">Quick Transmission Postcard</span>
+                            <div class="w-10 h-12 border-2 border-[#141414] rounded-sm flex items-center justify-center bg-white font-mono text-[9px] font-bold text-[#e62e2d] rotate-3">AIR<br>MAIL</div>
+                        </div>
+
+                        <form id="postcard-form" onsubmit="sendPostcard(event)" class="space-y-3">
+                            <div>
+                                <label class="font-mono text-[11px] font-bold uppercase text-[#66635b] block mb-1">Callsign / Name</label>
+                                <input required type="text" placeholder="e.g. Alex // DevOps"
+                                       class="w-full px-3.5 py-2.5 rounded-lg border-2 border-[#141414] bg-white text-sm text-[#141414] outline-none focus:border-[#e62e2d]">
+                            </div>
+                            <div>
+                                <label class="font-mono text-[11px] font-bold uppercase text-[#66635b] block mb-1">Transmission Brief</label>
+                                <textarea required rows="3" placeholder="Tell me about your architecture or project..."
+                                          class="w-full px-3.5 py-2.5 rounded-lg border-2 border-[#141414] bg-white text-sm text-[#141414] outline-none focus:border-[#e62e2d] resize-none"></textarea>
+                            </div>
+                            <button type="submit" class="sketch-btn sketch-btn-ink w-full py-3 font-display font-extrabold text-xs uppercase tracking-widest">
+                                Stamp &amp; Dispatch &rarr;
+                            </button>
+                        </form>
+
+                        <!-- Ink Stamp Seal Confirmation -->
+                        <div id="postcard-stamped" class="hidden py-8 text-center">
+                            <div class="stamp-seal inline-block px-6 py-3 border-4 border-[#e62e2d] text-[#e62e2d] rounded-xl font-display font-extrabold text-xl uppercase tracking-widest mb-3">
+                                DISPATCHED // OK
+                            </div>
+                            <p class="font-mono text-xs text-[#66635b] mb-4">Transmission logged on the Belgrade uplink.</p>
+                            <button onclick="resetPostcard()" class="sketch-btn px-4 py-1.5 font-mono text-xs font-bold">Send Another</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ======================================================================
+         SKETCH DECRYPTION PROJECT MODAL
+         ====================================================================== -->
+    <div id="project-modal" onclick="closeProjectModal()" class="modal-wrap fixed inset-0 z-[5000] bg-[#141414]/65 backdrop-blur-sm flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="modal-box sketch-card max-w-lg w-full p-6 sm:p-8 bg-[#faf8f3] relative max-h-[88vh] overflow-y-auto">
+            <button onclick="closeProjectModal()" class="absolute top-4 right-4 sketch-btn w-8 h-8 flex items-center justify-center text-sm">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <span id="pm-status" class="inline-block px-2.5 py-1 rounded-md border-2 border-[#141414] bg-[#e62e2d] text-white font-mono text-[10px] font-bold uppercase mb-3">Status</span>
+            <h3 id="pm-title" class="font-display text-2xl sm:text-3xl font-extrabold text-[#141414] mb-3 pr-8">Project Name</h3>
+            <p id="pm-desc" class="text-[#141414]/80 text-sm sm:text-base leading-relaxed mb-6"></p>
+            <div class="border-t-2 border-dashed border-[#141414]/25 pt-4">
+                <span class="font-mono text-[10px] font-bold uppercase text-[#66635b] block mb-2">Tech Stack</span>
+                <div id="pm-tags" class="flex flex-wrap gap-2"></div>
+            </div>
         </div>
     </div>
 
-    <section id="home" class="overflow-hidden">
-        <div class="hero-banner"></div>
-        <div class="flex flex-col lg:flex-row items-center gap-20 z-10" data-aos="fade-up">
-            <div class="flex-1">
-                <p class="text-red-600 font-mono text-xs tracking-[0.6em] mb-6 uppercase font-bold italic">Lead Software Architect</p>
-                <h1 class="mega-header">ZINTHYN<span class="text-red-600">.</span></h1>
-                <p class="text-gray-400 text-lg max-w-xl leading-relaxed mb-12 mt-8">
-                    Senior Systems Engineer specialized in <span class="text-white font-bold">Spec Ops Software</span>. Building the next generation of high-concurrency kernels and immersive digital ecosystems.
-                </p>
-                <div class="flex gap-4">
-                    <button onclick="document.getElementById('cli-in').focus()" class="px-8 py-4 bg-red-600 text-[10px] font-black uppercase tracking-widest hover:bg-white hover:text-black transition shadow-[0_0_20px_rgba(255,0,0,0.3)]">Initialize Console</button>
-                    <a href="#projects" class="px-8 py-4 border border-white/10 bg-white/5 text-[10px] font-black uppercase tracking-widest hover:bg-white/10 transition">View Databank</a>
-                </div>
+    <!-- ======================================================================
+         GALLERY LIGHTBOX MODAL
+         ====================================================================== -->
+    <div id="lightbox-modal" onclick="closeLightbox()" class="modal-wrap fixed inset-0 z-[5500] bg-[#141414]/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div onclick="event.stopPropagation()" class="modal-box max-w-4xl w-full">
+            <div class="flex items-center justify-between mb-3">
+                <span id="lb-caption" class="font-sketch text-2xl font-bold text-[#faf8f3]">Databank</span>
+                <button onclick="closeLightbox()" class="sketch-btn px-3 py-1 font-mono text-xs font-bold">Close [ESC]</button>
             </div>
-            <div class="flex-1 w-full max-w-2xl" data-aos="zoom-in-left">
-                <div class="term-outer shadow-2xl">
-                    <div class="term-head">
-                        <div class="flex gap-2"><div class="w-3 h-3 rounded-full bg-red-500"></div><div class="w-3 h-3 rounded-full bg-yellow-500"></div><div class="w-3 h-3 rounded-full bg-green-500"></div></div>
-                        <span class="text-[10px] font-mono text-gray-500 tracking-widest uppercase">Kernel_Init.lua</span>
-                    </div>
-                    <div class="code-area">
-                        <div class="flex"><span class="num">01</span><p><span class="kw">local</span> <span class="vr">System</span> = <span class="fn">require</span>(<span class="st">'core'</span>)</p></div>
-                        <div class="flex"><span class="num">02</span><p><span class="kw">function</span> <span class="vr">Zinthyn</span>:<span class="fn">Boot</span>()</p></div>
-                        <div class="flex"><span class="num">03</span><p class="pl-4"><span class="fn">print</span>(<span class="st">"Establishing Uplink..."</span>)</p></div>
-                        <div class="flex"><span class="num">04</span><p class="pl-4"><span class="kw">self</span>.<span class="vr">Status</span> = <span class="st">"ACTIVE"</span></p></div>
-                        <div class="flex"><span class="num">05</span><p class="pl-4"><span class="kw">self</span>.<span class="vr">Location</span> = <span class="st">"Serbia"</span></p></div>
-                        <div class="flex"><span class="num">06</span><p><span class="kw">end</span></p></div>
-                    </div>
-                </div>
-            </div>
+            <img id="lb-img" src="" class="w-full max-h-[78vh] object-contain rounded-xl border-2 border-[#faf8f3] bg-[#141414]" alt="Preview">
         </div>
-
-        <div class="mt-20 w-full" data-aos="fade-up">
-            <div class="glass-panel p-8 flex flex-col md:flex-row items-center gap-8 border-red-600/20">
-                <img src="https://r2.fivemanage.com/EDoUhuyUhjzTsYZ23TvCO/red-panda-logo-design-style-vector.jpg" class="w-24 h-24 rounded-full border-2 border-red-600 shadow-lg object-cover" alt="Redpanda Logo">
-                <div class="text-center md:text-left">
-                    <h3 class="text-3xl font-black italic uppercase text-white mb-2">Be a Redpanda</h3>
-                    <p class="text-gray-400 max-w-2xl leading-relaxed">
-                        Join a diverse, fully remote team with members in 17+ countries, and a culture based on trust, transparency, communication, and kindness.
-                    </p>
-                </div>
-                <div class="ml-auto">
-                    <a href="https://www.redpanda.com" target="_blank" class="px-8 py-4 bg-red-600 text-[10px] font-black uppercase tracking-widest hover:bg-white hover:text-black transition shadow-[0_0_20px_rgba(255,0,0,0.3)]">Join the Fleet</a>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="about" class="bg-[#030306]">
-        <div class="grid lg:grid-cols-2 gap-24 items-center">
-            <div data-aos="fade-right">
-                <h2 class="text-xs text-red-600 font-bold uppercase tracking-[1em] mb-4">Identity_Verification</h2>
-                <h3 class="text-6xl font-black italic tracking-tighter mb-8 uppercase leading-tight">The Architect behind the <span class="text-red-600">Code.</span></h3>
-                <p class="text-gray-400 text-lg leading-relaxed mb-8">
-                    My name is <span class="text-white font-bold">Tobii</span> (Zinthyn). Based in Serbia, I operate at the intersection of game development and enterprise architecture. With 2.5+ years of active duty in the field, I solve complex scaling problems and build secure, resilient infrastructure.
-                </p>
-                <div class="grid grid-cols-2 gap-4">
-                    <div class="glass-panel p-6 border-l-2 border-red-600">
-                        <span class="text-[10px] uppercase text-gray-500 block mb-2">Years Active</span>
-                        <span class="text-2xl font-black text-white">2.5+</span>
-                    </div>
-                    <div class="glass-panel p-6 border-l-2 border-red-600">
-                        <span class="text-[10px] uppercase text-gray-500 block mb-2">Deployment</span>
-                        <span class="text-2xl font-black text-white">Serbia</span>
-                    </div>
-                </div>
-            </div>
-            <div class="relative" data-aos="zoom-in">
-                <img src="https://r2.fivemanage.com/EDoUhuyUhjzTsYZ23TvCO/chiller.png" class="w-full rounded-2xl grayscale hover:grayscale-0 transition duration-700 shadow-2xl border border-white/5" alt="Atmospheric View">
-                <div class="absolute -bottom-6 -right-6 glass-panel p-6">
-                    <span class="text-red-600 font-bold mono text-xs uppercase">Location Found: 44.7866° N</span>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="arsenal">
-        <div class="mb-20">
-            <h2 class="text-xs text-red-600 font-bold tracking-[1em] uppercase mb-4">Loadout Configuration</h2>
-            <h3 class="text-6xl font-black tracking-tighter italic uppercase">Technical Arsenal.</h3>
-        </div>
-        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div class="glass-panel p-8 group" data-aos="fade-up">
-                <span class="text-red-600 font-mono text-xl font-bold">01</span>
-                <h4 class="text-xl font-black italic mt-4 mb-2">Backend Game Dev</h4>
-                <p class="text-gray-500 text-xs mb-6">FiveM (Lua) & alt:V (TS) Specialist.</p>
-                <div class="flex gap-4 text-2xl"><i class="devicon-lua-plain colored"></i> <i class="devicon-typescript-plain colored"></i></div>
-            </div>
-            <div class="glass-panel p-8 group" data-aos="fade-up" data-aos-delay="100">
-                <span class="text-red-600 font-mono text-xl font-bold">02</span>
-                <h4 class="text-xl font-black italic mt-4 mb-2">JS & TS Ecosystem</h4>
-                <p class="text-gray-500 text-xs mb-6">Node.js, Discord.js, and Scalable Logic.</p>
-                <div class="flex gap-4 text-2xl"><i class="devicon-nodejs-plain colored"></i> <i class="devicon-javascript-plain colored"></i></div>
-            </div>
-            <div class="glass-panel p-8 group" data-aos="fade-up" data-aos-delay="200">
-                <span class="text-red-600 font-mono text-xl font-bold">03</span>
-                <h4 class="text-xl font-black italic mt-4 mb-2">API & App Design</h4>
-                <p class="text-gray-500 text-xs mb-6">Robust Microservices via C#, Java, & PHP.</p>
-                <div class="flex gap-4 text-2xl"><i class="devicon-csharp-plain colored"></i> <i class="devicon-java-plain colored"></i></div>
-            </div>
-            <div class="glass-panel p-8 group" data-aos="fade-up">
-                <span class="text-red-600 font-mono text-xl font-bold">04</span>
-                <h4 class="text-xl font-black italic mt-4 mb-2">Database Architecture</h4>
-                <p class="text-gray-500 text-xs mb-6">NoSQL & Relational Cluster Scaling.</p>
-                <div class="flex gap-4 text-2xl"><i class="devicon-mongodb-plain colored"></i> <i class="devicon-mysql-plain colored"></i></div>
-            </div>
-            <div class="glass-panel p-8 group" data-aos="fade-up" data-aos-delay="100">
-                <span class="text-red-600 font-mono text-xl font-bold">05</span>
-                <h4 class="text-xl font-black italic mt-4 mb-2">Cloud Infrastructure</h4>
-                <p class="text-gray-500 text-xs mb-6">Docker, Kubernetes & High Availability.</p>
-                <div class="flex gap-4 text-2xl"><i class="devicon-docker-plain colored"></i> <i class="devicon-kubernetes-plain colored"></i></div>
-            </div>
-            <div class="glass-panel p-8 group" data-aos="fade-up" data-aos-delay="200">
-                <span class="text-red-600 font-mono text-xl font-bold">06</span>
-                <h4 class="text-xl font-black italic mt-4 mb-2">Cyber Security</h4>
-                <p class="text-gray-500 text-xs mb-6">Hardening & Exploit Mitigation.</p>
-                <div class="flex gap-4 text-2xl"><i class="fa-solid fa-shield-halved text-red-600"></i> <i class="fa-solid fa-user-secret"></i></div>
-            </div>
-        </div>
-    </section>
-
-    <section id="presets" class="bg-[#050508]">
-        <div class="flex flex-col lg:flex-row gap-20 items-center">
-            <div class="flex-1 order-2 lg:order-1" data-aos="fade-right">
-                <img src="https://r2.fivemanage.com/EDoUhuyUhjzTsYZ23TvCO/image.png" class="rounded-2xl border border-white/10 shadow-2xl" alt="Graphics Preset Preview">
-            </div>
-            <div class="flex-1 order-1 lg:order-2" data-aos="fade-left">
-                <h2 class="text-xs text-red-600 font-bold uppercase tracking-[1em] mb-4">Visual_Modding</h2>
-                <h3 class="text-6xl font-black italic tracking-tighter mb-8 uppercase">Graphic Presets.</h3>
-                <p class="text-gray-400 text-lg leading-relaxed mb-8">
-                    Pushing the boundaries of realism. I design custom graphic presets (NVE/QuantV configurations) that optimize lighting, shaders, and post-processing for high-fidelity gaming environments.
-                </p>
-                <ul class="space-y-4 text-sm font-bold uppercase tracking-widest text-white/60">
-                    <li><i class="fa-solid fa-check text-red-600 mr-2"></i> Custom Shaders & Raytracing</li>
-                    <li><i class="fa-solid fa-check text-red-600 mr-2"></i> High-Perf Color Correction</li>
-                    <li><i class="fa-solid fa-check text-red-600 mr-2"></i> Dynamic Weather LUTs</li>
-                </ul>
-            </div>
-        </div>
-    </section>
-
-    <section id="projects" class="bg-[#020205]">
-        <div class="mb-16">
-            <h3 class="text-7xl font-black tracking-tighter uppercase italic">Technical Projects<span class="text-red-600">.</span></h3>
-            <p class="mono text-xs text-gray-500 mt-4 tracking-[0.4em] uppercase font-bold">System Repositories // Click Title to Decrypt</p>
-        </div>
-
-        <div class="grid lg:grid-cols-2 gap-10">
-            <div class="glass-panel p-10 project-card" onclick="openProject('Zinthyn_Garages', 'A world-class vehicle management system built for high-concurrency environments. It utilizes a custom SQL caching layer and atomic transactions to eliminate vehicle duplication exploits.', 'SQL, Lua, Redis, Backend')">
-                <h4 class="text-3xl font-black italic text-white mb-4 uppercase">Zinthyn_Garages</h4>
-                <span class="bg-red-600/20 text-red-600 px-4 py-1 text-[10px] font-bold uppercase tracking-widest">Active Deployment</span>
-            </div>
-            <div class="glass-panel p-10 project-card" onclick="openProject('Zinthyn_Anticheat', 'A high-level security shield designed to block heuristic event injections. It employs proprietary spatial hashing for prop detection and encrypted handshakes.', 'C++, C#, Lua, CyberSec')">
-                <h4 class="text-3xl font-black italic text-white mb-4 uppercase">Zinthyn_Anticheat</h4>
-                <span class="bg-red-600/20 text-red-600 px-4 py-1 text-[10px] font-bold uppercase tracking-widest">Encrypted</span>
-            </div>
-            <div class="glass-panel p-10 project-card" onclick="openProject('RedPanda API', 'A high-performance distributed API designed for handling millions of player data points. Built on a microservices architecture using Go.', 'Go, gRPC, Docker, Kubernetes')">
-                <h4 class="text-3xl font-black italic text-white mb-4 uppercase">RedPanda API</h4>
-                <span class="bg-red-600/20 text-red-600 px-4 py-1 text-[10px] font-bold uppercase tracking-widest">Distributed System</span>
-            </div>
-            <div class="glass-panel p-10 project-card" onclick="openProject('Zinthyn_NeuralWeather', 'An advanced environment engine that synchronizes real-world weather data with in-game atmospheric shaders using custom LUTs.', 'HLSL, Python, C#, Game Design')">
-                <h4 class="text-3xl font-black italic text-white mb-4 uppercase">Zinthyn_NeuralWeather</h4>
-                <span class="bg-red-600/20 text-red-600 px-4 py-1 text-[10px] font-bold uppercase tracking-widest">Visual Modding</span>
-            </div>
-            <div class="glass-panel p-10 project-card" onclick="openProject('Zinthyn_Radio', 'A spatialized VOIP communication system with simulated radio interference, frequency encryption, and real-time audio processing.', 'WebRTC, TypeScript, VOIP')">
-                <h4 class="text-3xl font-black italic text-white mb-4 uppercase">Zinthyn_Radio</h4>
-                <span class="bg-red-600/20 text-red-600 px-4 py-1 text-[10px] font-bold uppercase tracking-widest">Communication Protocol</span>
-            </div>
-            <div class="glass-panel p-10 project-card" onclick="openProject('Zinthyn_Multicharacter', 'A seamless character selection interface featuring dynamic camera transitions and high-performance metadata character loading.', 'React, Lua, UX Design')">
-                <h4 class="text-3xl font-black italic text-white mb-4 uppercase">Zinthyn_Multicharacter</h4>
-                <span class="bg-red-600/20 text-red-600 px-4 py-1 text-[10px] font-bold uppercase tracking-widest">Identity Engine</span>
-            </div>
-        </div>
-    </section>
-
-    <section id="media" class="bg-black">
-        <div class="text-center mb-16">
-            <h3 class="text-5xl font-black italic uppercase">Mission <span class="text-red-600">Briefing.</span></h3>
-        </div>
-        <div class="max-w-5xl mx-auto w-full aspect-video rounded-3xl overflow-hidden border-4 border-white/5 shadow-[0_0_50px_rgba(255,0,0,0.1)]">
-            <iframe class="w-full h-full" src="https://www.youtube.com/embed/7jOA6sp0-40" title="Zinthyn Showreel" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-        </div>
-    </section>
-
-    <section id="gallery" class="bg-[#020205] py-20">
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <img src="https://r2.fivemanage.com/EDoUhuyUhjzTsYZ23TvCO/content.png" class="w-full h-64 object-cover grayscale hover:grayscale-0 transition opacity-50 hover:opacity-100">
-            <img src="https://r2.fivemanage.com/EDoUhuyUhjzTsYZ23TvCO/biker.png" class="w-full h-64 object-cover grayscale hover:grayscale-0 transition opacity-50 hover:opacity-100">
-            <img src="https://r2.fivemanage.com/EDoUhuyUhjzTsYZ23TvCO/yas.png" class="w-full h-64 object-cover grayscale hover:grayscale-0 transition opacity-50 hover:opacity-100">
-            <div class="flex flex-col justify-center items-center bg-white/5 border border-white/5 p-4 uppercase italic font-black text-center">
-                <span class="text-red-600 text-4xl leading-none">Infinite</span>
-                <span class="text-xs tracking-[0.5em]">Databank</span>
-            </div>
-        </div>
-    </section>
-
-    <section id="contact">
-        <div class="glass-panel p-20 text-center max-w-6xl mx-auto rounded-3xl border-t-8 border-t-red-600 relative overflow-hidden">
-            <h2 class="text-[12vw] font-black italic mb-10 text-white/5 absolute inset-0 flex items-center justify-center pointer-events-none uppercase tracking-tighter">CONNECTION</h2>
-            <h3 class="text-5xl font-black mb-8 uppercase tracking-tighter relative z-10 italic">Initialize Sequence.</h3>
-            <p class="text-gray-500 mb-16 max-w-xl mx-auto text-lg leading-relaxed relative z-10">Operating @ RedPanda Data. To establish a secure engineering handshake for mission-critical infrastructure, use the protocols below.</p>
-            <div class="flex flex-wrap justify-center gap-8 relative z-10">
-                <div class="px-12 py-6 bg-red-600/10 border border-red-600/30 rounded-lg text-white font-black text-xs uppercase tracking-[0.3em] flex items-center gap-4 hover:bg-red-600/20 transition cursor-pointer">
-                    <i class="fa-brands fa-discord text-2xl text-red-600"></i> Zinthyn.
-                </div>
-                <a href="https://github.com/Zinthyn" target="_blank" class="px-12 py-6 border border-white/5 bg-white/5 text-white text-[10px] font-black uppercase tracking-[0.3em] hover:bg-white/10 transition flex items-center gap-4">
-                    <i class="fa-brands fa-github text-2xl"></i> Github // Zinthyn
-                </a>
-            </div>
-        </div>
-        <div class="mt-20 text-center mono text-[10px] text-gray-700 uppercase tracking-[0.8em]">SYSTEM_UPTIME: 99.9% // ARCH_V2.0 // BY_ZINTHYN</div>
-    </section>
-
-    <div id="virtual-cli" class="fixed bottom-0 w-full h-[50px] bg-black border-t-2 border-red-600 z-[9999] flex items-center px-10 gap-4">
-        <span class="text-red-600 font-bold">></span>
-        <input type="text" id="cli-in" class="bg-transparent border-none outline-none text-white w-full font-mono text-sm" placeholder="Type '/help' or 'matrix'..." autocomplete="off">
     </div>
 
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <!-- YouTube IFrame API -->
     <script src="https://www.youtube.com/iframe_api"></script>
+
     <script>
-        AOS.init({ duration: 1000, once: false });
+        /* ==========================================================================
+           1. WEB AUDIO PAPER-RUSTLE & CLICK SFX + YOUTUBE TACTICAL AUDIO
+           ========================================================================== */
+        let audioCtx = null;
+        let soundEnabled = false;
+        let ytPlayer = null;
 
-        // --- RELIABLE FALLBACK COUNTER LOGIC ---
-        const viewEl = document.getElementById('view-count');
-        const clickEl = document.getElementById('click-count');
-
-        // You can change these base numbers to make the site look more established
-        const BASE_VIEWS = 1743; 
-        const BASE_CLICKS = 3244;
-
-        function updateStatsUI() {
-            // Get user's local total contributions from their browser storage
-            let sessionViews = parseInt(localStorage.getItem('zin_views') || "0");
-            let sessionClicks = parseInt(localStorage.getItem('zin_clicks') || "0");
-
-            // If they haven't viewed the site in THIS specific tab session yet, add 1 view
-            if (!sessionStorage.getItem('viewed')) {
-                sessionViews++;
-                localStorage.setItem('zin_views', sessionViews);
-                sessionStorage.setItem('viewed', 'true');
+        function unlockWebAudio() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
             }
-
-            // Display the final combined number
-            viewEl.innerText = (BASE_VIEWS + sessionViews).toLocaleString();
-            clickEl.innerText = (BASE_CLICKS + sessionClicks).toLocaleString();
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
         }
 
-        // Increase click count whenever they click anywhere on the page
-        document.addEventListener('click', () => {
-            let sessionClicks = parseInt(localStorage.getItem('zin_clicks') || "0");
-            sessionClicks++;
-            localStorage.setItem('zin_clicks', sessionClicks);
-            
-            // Instantly update the display
-            clickEl.innerText = (BASE_CLICKS + sessionClicks).toLocaleString();
-            
-            // Brief visual feedback (red glow)
-            clickEl.style.color = "#ff0000";
-            setTimeout(() => clickEl.style.color = "#ffffff", 150);
-        });
-
-        // Load stats when the page starts
-        updateStatsUI();
-
-        // --------------------------------------
-
-        function openProject(title, desc, tech) {
-            document.getElementById('modal-title').innerText = title;
-            document.getElementById('modal-desc').innerText = desc;
-            const techBox = document.getElementById('modal-tech');
-            techBox.innerHTML = tech.split(',').map(t => `<span class="px-4 py-2 bg-white/5 border border-white/10 text-[10px] text-red-600 font-black uppercase tracking-widest">${t.trim()}</span>`).join('');
-            
-            const modal = document.getElementById('project-modal');
-            modal.style.display = 'flex';
-            setTimeout(() => modal.classList.add('active'), 10);
+        function playPaperRustle() {
+            if (!soundEnabled || !audioCtx) return;
+            try {
+                const len = audioCtx.sampleRate * 0.08;
+                const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+                const data = buf.getChannelData(0);
+                for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (len * 0.35));
+                const src = audioCtx.createBufferSource();
+                src.buffer = buf;
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 1800;
+                const gain = audioCtx.createGain();
+                gain.gain.value = 0.06;
+                src.connect(filter).connect(gain).connect(audioCtx.destination);
+                src.start();
+            } catch (e) {}
         }
 
-        function closeModal() {
-            const modal = document.getElementById('project-modal');
-            modal.classList.remove('active');
-            setTimeout(() => modal.style.display = 'none', 400);
-        }
-
-        let player;
-        let isPlaying = false;
         function onYouTubeIframeAPIReady() {
-            player = new YT.Player('yt-player', {
+            ytPlayer = new YT.Player('yt-player', {
                 height: '0', width: '0', videoId: '1q5jQBPElxY',
-                playerVars: { 
-                    'autoplay': 1, 
-                    'controls': 0, 
-                    'enablejsapi': 1,
-                    'mute': 0 
-                },
-                events: { 
-                    'onReady': onPlayerReady,
-                    'onStateChange': onPlayerStateChange 
-                }
+                playerVars: { autoplay: 0, controls: 0, enablejsapi: 1 }
             });
         }
-        function onPlayerReady(event) {
-            event.target.playVideo();
-        }
-        function onPlayerStateChange(event) {
-            if (event.data == YT.PlayerState.PLAYING) {
-                document.getElementById('track-status').innerText = "Running Up That Hill (Active)";
-                document.getElementById('track-status').className = "text-red-500";
-                document.getElementById('play-icon').className = 'fa-solid fa-pause';
-                document.getElementById('music-btn').classList.add('animate-pulse');
-                isPlaying = true;
-            }
-        }
-        function toggleMusic() {
-            const icon = document.getElementById('play-icon');
-            const btn = document.getElementById('music-btn');
-            if(!isPlaying) {
-                player.playVideo();
-                icon.className = 'fa-solid fa-pause';
-                btn.classList.add('animate-pulse');
+
+        function toggleSound() {
+            unlockWebAudio();
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('sound-icon');
+            const label = document.getElementById('sound-label');
+            if (soundEnabled) {
+                icon.className = 'fa-solid fa-volume-high text-[#e62e2d]';
+                label.textContent = 'Playing';
+                playPaperRustle();
+                if (ytPlayer && typeof ytPlayer.playVideo === 'function') ytPlayer.playVideo();
+                showToast('Tactical Audio: Running Up That Hill');
             } else {
-                player.pauseVideo();
-                icon.className = 'fa-solid fa-play';
-                btn.classList.remove('animate-pulse');
+                icon.className = 'fa-solid fa-volume-xmark text-[#66635b]';
+                label.textContent = 'Sound';
+                if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo();
+                showToast('Audio Muted');
             }
-            isPlaying = !isPlaying;
         }
 
-        const canvas = document.getElementById('matrix-canvas');
-        const ctx = canvas.getContext('2d');
-        function startMatrix() {
-            canvas.style.display = 'block';
-            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-            const chars = "0123456789ABCDEF@#$%";
-            const fontSize = 16;
-            const columns = canvas.width / fontSize;
-            const drops = Array(Math.floor(columns)).fill(1);
-            const mInt = setInterval(() => {
-                ctx.fillStyle = "rgba(0, 0, 0, 0.05)";
-                ctx.fillRect(0, 0, canvas.width, canvas.height);
-                ctx.fillStyle = "#ff0000";
-                ctx.font = fontSize + "px monospace";
+        /* ==========================================================================
+           2. PROCEDURAL HAND-DRAWN CANVAS TEXTURE GENERATORS
+           ========================================================================== */
+        function wobblyLine(ctx, x1, y1, x2, y2, jitter = 2.2) {
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            const steps = 6;
+            for (let i = 1; i < steps; i++) {
+                const t = i / steps;
+                const x = x1 + (x2 - x1) * t + (Math.random() - 0.5) * jitter;
+                const y = y1 + (y2 - y1) * t + (Math.random() - 0.5) * jitter;
+                ctx.lineTo(x, y);
+            }
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
+        }
+
+        function makePaperTexture(type) {
+            const c = document.createElement('canvas');
+            c.width = 512; c.height = 512;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#f6f3ec';
+            ctx.fillRect(0, 0, 512, 512);
+
+            // Subtle paper speckles
+            ctx.fillStyle = 'rgba(20,20,20,0.03)';
+            for (let i = 0; i < 600; i++) {
+                ctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+            }
+
+            ctx.strokeStyle = '#141414';
+            ctx.lineWidth = 2.2;
+
+            if (type === 'floor') {
+                // Wood plank lines
+                for (let x = 0; x <= 512; x += 64) wobblyLine(ctx, x, 0, x, 512, 3);
+                ctx.lineWidth = 1.2;
+                ctx.strokeStyle = 'rgba(20,20,20,0.35)';
+                for (let i = 0; i < 16; i++) {
+                    const px = Math.floor(Math.random() * 8) * 64;
+                    const py = Math.random() * 512;
+                    wobblyLine(ctx, px, py, px + 64, py, 1.5);
+                }
+            } else if (type === 'ceiling') {
+                for (let y = 0; y <= 512; y += 128) {
+                    ctx.lineWidth = 3;
+                    wobblyLine(ctx, 0, y, 512, y, 2.5);
+                }
+            } else if (type === 'wall') {
+                // Wainscoting
+                wobblyLine(ctx, 0, 350, 512, 350, 2);
+                wobblyLine(ctx, 0, 362, 512, 362, 2);
+                ctx.lineWidth = 1.4;
+                for (let x = 24; x < 512; x += 120) {
+                    ctx.strokeRect(x, 382, 92, 108);
+                }
+                // Hand-drawn wall doodles
+                ctx.font = '700 28px Caveat, cursive';
+                ctx.fillStyle = 'rgba(20,20,20,0.45)';
+                ctx.fillText('44.7866° N', 40, 120);
+                ctx.fillText('{ lua / core }', 290, 210);
+                ctx.fillText('★ ZINTHYN', 90, 270);
+                // Little sketched arrow
+                ctx.strokeStyle = 'rgba(230,46,45,0.45)';
+                ctx.lineWidth = 2.5;
+                wobblyLine(ctx, 220, 110, 310, 110, 2);
+                wobblyLine(ctx, 295, 98, 310, 110, 1);
+                wobblyLine(ctx, 295, 122, 310, 110, 1);
+            }
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            if (type === 'floor') tex.repeat.set(1, 10);
+            if (type === 'ceiling') tex.repeat.set(1, 10);
+            if (type === 'wall') tex.repeat.set(6, 1);
+            return tex;
+        }
+
+        function makeDoorTextures(doorConfig) {
+            const makeCanvas = (colored) => {
+                const c = document.createElement('canvas');
+                c.width = 512; c.height = 768;
+                const ctx = c.getContext('2d');
+
+                // Base paper or watercolor wash
+                ctx.fillStyle = colored ? doorConfig.bgWash : '#faf8f3';
+                ctx.fillRect(0, 0, 512, 768);
+
+                if (colored) {
+                    // Vibrant watercolor splash behind artwork
+                    const grad = ctx.createRadialGradient(256, 360, 20, 256, 360, 240);
+                    grad.addColorStop(0, doorConfig.accent + 'cc');
+                    grad.addColorStop(0.65, doorConfig.accent + '44');
+                    grad.addColorStop(1, 'transparent');
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, 512, 768);
+                }
+
+                // Hand-drawn door frame & panels
+                ctx.strokeStyle = '#141414';
+                ctx.lineWidth = 6;
+                wobblyLine(ctx, 18, 18, 494, 18, 3);
+                wobblyLine(ctx, 494, 18, 494, 750, 3);
+                wobblyLine(ctx, 494, 750, 18, 750, 3);
+                wobblyLine(ctx, 18, 750, 18, 18, 3);
+
+                ctx.lineWidth = 3.5;
+                wobblyLine(ctx, 46, 54, 466, 54, 2);
+                wobblyLine(ctx, 466, 54, 466, 470, 2);
+                wobblyLine(ctx, 466, 470, 46, 470, 2);
+                wobblyLine(ctx, 46, 470, 46, 54, 2);
+
+                wobblyLine(ctx, 46, 505, 466, 505, 2);
+                wobblyLine(ctx, 466, 505, 466, 712, 2);
+                wobblyLine(ctx, 466, 712, 46, 712, 2);
+                wobblyLine(ctx, 46, 712, 46, 505, 2);
+
+                // Crosshatch shading
+                ctx.strokeStyle = colored ? 'rgba(20,20,20,0.18)' : 'rgba(20,20,20,0.12)';
+                ctx.lineWidth = 1.5;
+                for (let i = 0; i < 14; i++) {
+                    wobblyLine(ctx, 56 + i * 16, 680, 96 + i * 16, 706, 1);
+                }
+
+                // Door Number Badge
+                ctx.fillStyle = colored ? '#141414' : '#faf8f3';
+                ctx.fillRect(196, 74, 120, 44);
+                ctx.strokeStyle = '#141414';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(196, 74, 120, 44);
+                ctx.fillStyle = colored ? '#faf8f3' : '#141414';
+                ctx.font = '700 24px JetBrains Mono, monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('DOOR ' + doorConfig.num, 256, 104);
+
+                // Center Hand-Drawn Illustration per Room
+                ctx.strokeStyle = '#141414';
+                ctx.lineWidth = 4.5;
+                ctx.fillStyle = colored ? '#ffffff' : '#faf8f3';
+                if (doorConfig.id === 'about') {
+                    // Paper airplane
+                    ctx.beginPath();
+                    ctx.moveTo(130, 310); ctx.lineTo(390, 220); ctx.lineTo(290, 380); ctx.closePath();
+                    ctx.fill(); ctx.stroke();
+                    wobblyLine(ctx, 130, 310, 290, 380, 2);
+                    wobblyLine(ctx, 240, 345, 390, 220, 2);
+                } else if (doorConfig.id === 'studio') {
+                    // Terminal & wrench
+                    ctx.fillRect(126, 210, 260, 170);
+                    ctx.strokeRect(126, 210, 260, 170);
+                    ctx.fillStyle = '#141414';
+                    ctx.font = '700 40px JetBrains Mono, monospace';
+                    ctx.fillText('>_ LUA', 256, 312);
+                } else if (doorConfig.id === 'gallery') {
+                    // Framed artwork
+                    ctx.fillRect(136, 200, 240, 190);
+                    ctx.strokeRect(136, 200, 240, 190);
+                    ctx.beginPath();
+                    ctx.moveTo(150, 370); ctx.lineTo(220, 270); ctx.lineTo(280, 330); ctx.lineTo(325, 255); ctx.lineTo(362, 370);
+                    ctx.stroke();
+                    ctx.beginPath(); ctx.arc(205, 245, 22, 0, Math.PI * 2);
+                    ctx.fillStyle = colored ? '#f59e0b' : '#faf8f3'; ctx.fill(); ctx.stroke();
+                } else {
+                    // Envelope & cloud
+                    ctx.fillRect(136, 225, 240, 155);
+                    ctx.strokeRect(136, 225, 240, 155);
+                    ctx.beginPath();
+                    ctx.moveTo(136, 225); ctx.lineTo(256, 315); ctx.lineTo(376, 225);
+                    ctx.stroke();
+                }
+
+                // Title & Subtitle
+                ctx.fillStyle = '#141414';
+                ctx.font = '800 36px Syne, sans-serif';
+                ctx.fillText(doorConfig.title, 256, 580);
+                ctx.font = '700 32px Caveat, cursive';
+                ctx.fillStyle = colored ? '#141414' : '#66635b';
+                ctx.fillText(doorConfig.sub, 256, 635);
+
+                // Brass/Ink Doorknob
+                const knobX = doorConfig.side === 'left' ? 430 : 82;
+                ctx.beginPath();
+                ctx.arc(knobX, 410, 16, 0, Math.PI * 2);
+                ctx.fillStyle = colored ? doorConfig.accent : '#141414';
+                ctx.fill();
+                ctx.strokeStyle = '#141414';
+                ctx.lineWidth = 3;
+                ctx.stroke();
+
+                return new THREE.CanvasTexture(c);
+            };
+            return { sketch: makeCanvas(false), color: makeCanvas(true) };
+        }
+
+        /* ==========================================================================
+           3. CUSTOM GLSL PAINT-REVEAL SHADER MATERIAL
+           ========================================================================== */
+        const PAINT_VERT = `
+            varying vec2 vUv;
+            void main() {
+                vUv = uv;
+                gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+        `;
+        const PAINT_FRAG = `
+            uniform sampler2D uSketchTex;
+            uniform sampler2D uColorTex;
+            uniform float uHover;
+            uniform vec2 uMouseUV;
+            uniform float uTime;
+            varying vec2 vUv;
+
+            float hash(vec2 p) {
+                return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+            }
+            float noise(vec2 p) {
+                vec2 i = floor(p);
+                vec2 f = fract(p);
+                f = f * f * (3.0 - 2.0 * f);
+                float a = hash(i);
+                float b = hash(i + vec2(1.0, 0.0));
+                float c = hash(i + vec2(0.0, 1.0));
+                float d = hash(i + vec2(1.0, 1.0));
+                return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+            }
+
+            void main() {
+                vec4 sketch = texture2D(uSketchTex, vUv);
+                vec4 color  = texture2D(uColorTex, vUv);
+                float dist  = distance(vUv, uMouseUV);
+                float n     = noise(vUv * 9.0 + uTime * 0.4) * 0.22;
+                float radius = uHover * 1.45;
+                float mask  = smoothstep(radius, radius - 0.18, dist + n);
+                gl_FragColor = mix(sketch, color, clamp(mask * step(0.005, uHover), 0.0, 1.0));
+            }
+        `;
+
+        /* ==========================================================================
+           4. THREE.JS 3D CORRIDOR + 4 HINGED DOORS + 4 ROOM BACKDROPS
+           ========================================================================== */
+        let scene, camera, renderer, raycaster;
+        let corridorGroup, roomBackdrops = {};
+        let doors = [];
+        let hoveredDoor = null;
+        let currentRoom = null; // null = corridor
+        let targetZ = 2.5, currentZ = 2.5;
+        let mouseNDC = new THREE.Vector2(0, 0);
+        const MIN_Z = -34.5, MAX_Z = 2.5;
+
+        const DOOR_CONFIGS = [
+            { id: 'about',   num: '01', title: 'ABOUT',   sub: 'Tobii // Serbia',     side: 'left',  z: -6,  accent: '#e62e2d', bgWash: '#fde8e8' },
+            { id: 'studio',  num: '02', title: 'STUDIO',  sub: 'Arsenal & Kernel',    side: 'right', z: -15, accent: '#2563eb', bgWash: '#e8f0fe' },
+            { id: 'gallery', num: '03', title: 'GALLERY', sub: 'Projects & Presets',  side: 'left',  z: -24, accent: '#f59e0b', bgWash: '#fef5e7' },
+            { id: 'contact', num: '04', title: 'CONTACT', sub: 'Cloud Uplink',        side: 'right', z: -33, accent: '#10b981', bgWash: '#e6f7f1' }
+        ];
+
+        function init3DWorld() {
+            const canvas = document.getElementById('world-canvas');
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0xf6f3ec);
+            scene.fog = new THREE.Fog(0xf6f3ec, 14, 46);
+
+            camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 100);
+            camera.position.set(0, 1.7, currentZ);
+
+            renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            raycaster = new THREE.Raycaster();
+
+            // Corridor Group
+            corridorGroup = new THREE.Group();
+            scene.add(corridorGroup);
+
+            const floorTex = makePaperTexture('floor');
+            const ceilTex  = makePaperTexture('ceiling');
+            const wallTex  = makePaperTexture('wall');
+
+            const floor = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 58), new THREE.MeshBasicMaterial({ map: floorTex }));
+            floor.rotation.x = -Math.PI / 2;
+            floor.position.set(0, 0, -21);
+            corridorGroup.add(floor);
+
+            const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 58), new THREE.MeshBasicMaterial({ map: ceilTex }));
+            ceiling.rotation.x = Math.PI / 2;
+            ceiling.position.set(0, 4.4, -21);
+            corridorGroup.add(ceiling);
+
+            const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(58, 4.4), new THREE.MeshBasicMaterial({ map: wallTex }));
+            leftWall.rotation.y = Math.PI / 2;
+            leftWall.position.set(-3.75, 2.2, -21);
+            corridorGroup.add(leftWall);
+
+            const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(58, 4.4), new THREE.MeshBasicMaterial({ map: wallTex }));
+            rightWall.rotation.y = -Math.PI / 2;
+            rightWall.position.set(3.75, 2.2, -21);
+            corridorGroup.add(rightWall);
+
+            // Build 4 Hinged Doors with Custom GLSL Paint-Reveal Shader
+            DOOR_CONFIGS.forEach(cfg => {
+                const { sketch, color } = makeDoorTextures(cfg);
+                const mat = new THREE.ShaderMaterial({
+                    uniforms: {
+                        uSketchTex: { value: sketch },
+                        uColorTex:  { value: color },
+                        uHover:     { value: 0.0 },
+                        uMouseUV:   { value: new THREE.Vector2(0.5, 0.5) },
+                        uTime:      { value: 0.0 }
+                    },
+                    vertexShader: PAINT_VERT,
+                    fragmentShader: PAINT_FRAG,
+                    side: THREE.DoubleSide
+                });
+
+                const doorW = 2.1, doorH = 3.15;
+                const pivot = new THREE.Group();
+                const isLeft = cfg.side === 'left';
+
+                // Place pivot at hinge edge along corridor wall
+                pivot.position.set(isLeft ? -3.68 : 3.68, 0, cfg.z + (isLeft ? 1.05 : -1.05));
+                pivot.rotation.y = isLeft ? Math.PI / 2 : -Math.PI / 2;
+
+                const mesh = new THREE.Mesh(new THREE.PlaneGeometry(doorW, doorH), mat);
+                mesh.position.set(doorW / 2, doorH / 2, 0);
+                mesh.userData = { doorId: cfg.id, cfg, pivot, mat, baseRotY: pivot.rotation.y };
+                pivot.add(mesh);
+
+                // Dark doorway void behind the door
+                const voidMesh = new THREE.Mesh(
+                    new THREE.PlaneGeometry(doorW, doorH),
+                    new THREE.MeshBasicMaterial({ color: 0x141414 })
+                );
+                voidMesh.position.set(isLeft ? -3.72 : 3.72, doorH / 2, cfg.z);
+                voidMesh.rotation.y = isLeft ? Math.PI / 2 : -Math.PI / 2;
+                corridorGroup.add(voidMesh);
+
+                corridorGroup.add(pivot);
+                doors.push(mesh);
+            });
+
+            // Build 4 Dedicated 3D Room Backdrops (hidden initially)
+            buildRoomBackdrops();
+
+            // Event Listeners
+            window.addEventListener('resize', onResize);
+            window.addEventListener('mousemove', onMouseMove);
+            window.addEventListener('wheel', onWheel, { passive: true });
+            window.addEventListener('click', onCanvasClick);
+
+            // Touch drag for mobile corridor walking
+            let touchY = 0;
+            canvas.addEventListener('touchstart', e => { if (e.touches[0]) touchY = e.touches[0].clientY; }, { passive: true });
+            canvas.addEventListener('touchmove', e => {
+                if (currentRoom || !e.touches[0]) return;
+                const dy = touchY - e.touches[0].clientY;
+                touchY = e.touches[0].clientY;
+                targetZ = Math.max(MIN_Z, Math.min(MAX_Z, targetZ - dy * 0.04));
+                syncScrubber();
+            }, { passive: true });
+
+            document.getElementById('corridor-scrubber').addEventListener('input', e => {
+                if (currentRoom) return;
+                const pct = parseFloat(e.target.value) / 100;
+                targetZ = MAX_Z + (MIN_Z - MAX_Z) * pct;
+            });
+
+            animate();
+        }
+
+        function buildRoomBackdrops() {
+            const inkMat = new THREE.LineBasicMaterial({ color: 0x141414 });
+            const redMat = new THREE.LineBasicMaterial({ color: 0xe62e2d });
+
+            // 1. ABOUT 3D: Paper Airplane & Sketched Clouds
+            const aboutG = new THREE.Group();
+            const planeGeo = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(0, 0, -1.4), new THREE.Vector3(1.1, 0.25, 0.9), new THREE.Vector3(0, -0.15, 0.6),
+                new THREE.Vector3(0, 0, -1.4), new THREE.Vector3(-1.1, 0.25, 0.9), new THREE.Vector3(0, -0.15, 0.6)
+            ]);
+            const airplane = new THREE.LineSegments(planeGeo, redMat);
+            airplane.position.set(0, 1.8, -4.5);
+            aboutG.add(airplane);
+            aboutG.userData.airplane = airplane;
+            for (let i = 0; i < 14; i++) {
+                const ring = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(0.45 + Math.random() * 0.4, 0)), inkMat);
+                ring.position.set((Math.random() - 0.5) * 14, 0.5 + Math.random() * 5, -3 - Math.random() * 14);
+                aboutG.add(ring);
+            }
+            aboutG.visible = false;
+            scene.add(aboutG);
+            roomBackdrops.about = aboutG;
+
+            // 2. STUDIO 3D: Floating Wireframe Polyhedra & Blueprint Sheets
+            const studioG = new THREE.Group();
+            for (let i = 0; i < 10; i++) {
+                const geo = i % 2 === 0 ? new THREE.OctahedronGeometry(0.75, 0) : new THREE.BoxGeometry(1.1, 1.4, 0.04);
+                const wf = new THREE.LineSegments(new THREE.EdgesGeometry(geo), i % 3 === 0 ? redMat : inkMat);
+                wf.position.set((Math.random() - 0.5) * 12, 0.6 + Math.random() * 4.5, -4 - Math.random() * 10);
+                studioG.add(wf);
+            }
+            studioG.visible = false;
+            scene.add(studioG);
+            roomBackdrops.studio = studioG;
+
+            // 3. GALLERY 3D: Exhibition Frames
+            const galleryG = new THREE.Group();
+            for (let i = 0; i < 8; i++) {
+                const frame = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.8, 2.3, 0.08)), inkMat);
+                frame.position.set((i - 3.5) * 2.4, 2.0 + Math.sin(i) * 0.4, -7 - (i % 2) * 2);
+                galleryG.add(frame);
+            }
+            galleryG.visible = false;
+            scene.add(galleryG);
+            roomBackdrops.gallery = galleryG;
+
+            // 4. CONTACT 3D: Soft Floating Clouds & Paper Planes
+            const contactG = new THREE.Group();
+            for (let i = 0; i < 12; i++) {
+                const cloud = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.DodecahedronGeometry(0.7, 0)), inkMat);
+                cloud.position.set((Math.random() - 0.5) * 14, 0.5 + Math.random() * 5, -4 - Math.random() * 10);
+                contactG.add(cloud);
+            }
+            contactG.visible = false;
+            scene.add(contactG);
+            roomBackdrops.contact = contactG;
+        }
+
+        function onResize() {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        }
+
+        function onMouseMove(e) {
+            mouseNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+            mouseNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+
+            const cursor = document.getElementById('sketch-cursor');
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+
+            if (currentRoom) {
+                cursor.classList.remove('is-enter');
+                return;
+            }
+
+            raycaster.setFromCamera(mouseNDC, camera);
+            const hits = raycaster.intersectObjects(doors);
+            if (hits.length > 0) {
+                const hit = hits[0];
+                const mesh = hit.object;
+                mesh.userData.mat.uniforms.uMouseUV.value.copy(hit.uv);
+                if (hoveredDoor !== mesh) {
+                    if (hoveredDoor) unhoverDoor(hoveredDoor);
+                    hoveredDoor = mesh;
+                    hoverDoor(mesh);
+                }
+                cursor.classList.add('is-enter');
+            } else {
+                if (hoveredDoor) {
+                    unhoverDoor(hoveredDoor);
+                    hoveredDoor = null;
+                }
+                cursor.classList.remove('is-enter');
+            }
+        }
+
+        function hoverDoor(mesh) {
+            playPaperRustle();
+            gsap.to(mesh.userData.mat.uniforms.uHover, { value: 1.0, duration: 0.55, ease: 'power2.out' });
+            const swing = mesh.userData.cfg.side === 'left' ? -0.28 : 0.28;
+            gsap.to(mesh.userData.pivot.rotation, { y: mesh.userData.baseRotY + swing, duration: 0.45, ease: 'power2.out' });
+        }
+
+        function unhoverDoor(mesh) {
+            gsap.to(mesh.userData.mat.uniforms.uHover, { value: 0.0, duration: 0.45, ease: 'power2.inOut' });
+            gsap.to(mesh.userData.pivot.rotation, { y: mesh.userData.baseRotY, duration: 0.45, ease: 'power2.out' });
+        }
+
+        function onWheel(e) {
+            if (currentRoom) return;
+            targetZ = Math.max(MIN_Z, Math.min(MAX_Z, targetZ - e.deltaY * 0.012));
+            syncScrubber();
+        }
+
+        function syncScrubber() {
+            const pct = ((MAX_Z - targetZ) / (MAX_Z - MIN_Z)) * 100;
+            document.getElementById('corridor-scrubber').value = pct;
+        }
+
+        function onCanvasClick(e) {
+            if (currentRoom || e.target.id !== 'world-canvas') return;
+            raycaster.setFromCamera(mouseNDC, camera);
+            const hits = raycaster.intersectObjects(doors);
+            if (hits.length > 0) {
+                navigateToRoom(hits[0].object.userData.doorId);
+            }
+        }
+
+        /* ==========================================================================
+           5. ROOM NAVIGATION & CAMERA TRANSITIONS
+           ========================================================================== */
+        function navigateToRoom(roomId) {
+            playPaperRustle();
+            const doorMesh = doors.find(d => d.userData.doorId === roomId);
+            currentRoom = roomId;
+
+            document.getElementById('sketch-cursor').classList.remove('is-enter');
+            document.getElementById('corridor-guide').classList.add('hidden');
+            document.getElementById('exit-room-btn').classList.remove('hidden');
+
+            // Update Nav Pills
+            document.querySelectorAll('.nav-pill').forEach(p => {
+                const active = p.dataset.nav === roomId;
+                p.className = active
+                    ? 'nav-pill px-3 py-1 rounded-full font-mono text-xs font-bold bg-[#141414] text-[#faf8f3] transition'
+                    : 'nav-pill px-3 py-1 rounded-full font-mono text-xs font-bold text-[#141414] hover:bg-[#141414]/10 transition';
+            });
+
+            // Hide other rooms
+            document.querySelectorAll('.room-overlay').forEach(r => r.classList.remove('active'));
+            Object.values(roomBackdrops).forEach(g => g.visible = false);
+
+            if (doorMesh) {
+                const swing = doorMesh.userData.cfg.side === 'left' ? -1.45 : 1.45;
+                gsap.to(doorMesh.userData.pivot.rotation, { y: doorMesh.userData.baseRotY + swing, duration: 0.6, ease: 'power3.out' });
+                gsap.to(doorMesh.userData.mat.uniforms.uHover, { value: 1.0, duration: 0.4 });
+                targetZ = doorMesh.userData.cfg.z + 2.5;
+            }
+
+            // Switch 3D backdrop & reveal Room HUD
+            setTimeout(() => {
+                corridorGroup.visible = false;
+                if (roomBackdrops[roomId]) roomBackdrops[roomId].visible = true;
+                camera.position.set(0, 1.8, 2.5);
+                camera.rotation.set(0, 0, 0);
+                const el = document.getElementById('room-' + roomId);
+                if (el) {
+                    el.scrollTop = 0;
+                    el.classList.add('active');
+                }
+            }, 340);
+        }
+
+        function exitToCorridor(resetZ) {
+            playPaperRustle();
+            currentRoom = null;
+            if (typeof resetZ === 'number') {
+                targetZ = MAX_Z;
+                syncScrubber();
+            }
+
+            document.querySelectorAll('.room-overlay').forEach(r => r.classList.remove('active'));
+            Object.values(roomBackdrops).forEach(g => g.visible = false);
+            corridorGroup.visible = true;
+
+            doors.forEach(d => {
+                gsap.to(d.userData.pivot.rotation, { y: d.userData.baseRotY, duration: 0.5 });
+                gsap.to(d.userData.mat.uniforms.uHover, { value: 0.0, duration: 0.4 });
+            });
+
+            document.getElementById('corridor-guide').classList.remove('hidden');
+            document.getElementById('exit-room-btn').classList.add('hidden');
+            document.querySelectorAll('.nav-pill').forEach(p => {
+                const active = p.dataset.nav === 'corridor';
+                p.className = active
+                    ? 'nav-pill px-3 py-1 rounded-full font-mono text-xs font-bold bg-[#141414] text-[#faf8f3] transition'
+                    : 'nav-pill px-3 py-1 rounded-full font-mono text-xs font-bold text-[#141414] hover:bg-[#141414]/10 transition';
+            });
+        }
+
+        const clock = new THREE.Clock();
+        function animate() {
+            requestAnimationFrame(animate);
+            const t = clock.getElapsedTime();
+
+            doors.forEach(d => d.userData.mat.uniforms.uTime.value = t);
+
+            if (!currentRoom) {
+                currentZ += (targetZ - currentZ) * 0.08;
+                camera.position.z = currentZ;
+                camera.position.x += (mouseNDC.x * 0.35 - camera.position.x) * 0.06;
+                camera.position.y += (1.7 + mouseNDC.y * 0.18 - camera.position.y) * 0.06;
+                camera.lookAt(mouseNDC.x * 0.6, 1.65 + mouseNDC.y * 0.25, currentZ - 8);
+            } else {
+                const g = roomBackdrops[currentRoom];
+                if (g) {
+                    if (currentRoom === 'about' && g.userData.airplane) {
+                        g.userData.airplane.position.x = Math.sin(t * 0.8) * 1.4;
+                        g.userData.airplane.position.y = 1.9 + Math.cos(t * 1.1) * 0.35;
+                        g.userData.airplane.rotation.z = -Math.cos(t * 0.8) * 0.25;
+                    }
+                    g.children.forEach((child, i) => {
+                        if (child !== g.userData.airplane) {
+                            child.rotation.y = t * 0.25 + i;
+                            child.rotation.x = t * 0.15;
+                        }
+                    });
+                }
+                camera.position.x += (mouseNDC.x * 0.5 - camera.position.x) * 0.04;
+                camera.position.y += (1.8 + mouseNDC.y * 0.3 - camera.position.y) * 0.04;
+                camera.lookAt(0, 1.8, -6);
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        /* ==========================================================================
+           6. PROJECTS DATABANK, KERNEL BOOT, COMPARE SLIDER & POSTCARD
+           ========================================================================== */
+        const PROJECTS = [
+            { title: 'Zinthyn_Garages',        cat: 'systems',  status: 'Active Deployment',      desc: 'Vehicle management system built for high-concurrency environments using a custom SQL caching layer and atomic transactions to eliminate duplication exploits.', tags: ['SQL', 'Lua', 'Redis', 'Backend'] },
+            { title: 'Zinthyn_Anticheat',      cat: 'security', status: 'Encrypted',              desc: 'Security shield blocking heuristic event injections using proprietary spatial hashing for prop detection and encrypted handshakes.', tags: ['C++', 'C#', 'Lua', 'CyberSec'] },
+            { title: 'RedPanda API',           cat: 'systems',  status: 'Distributed System',     desc: 'High-performance distributed API handling millions of player data points on a Go microservices architecture.', tags: ['Go', 'gRPC', 'Docker', 'Kubernetes'] },
+            { title: 'Zinthyn_NeuralWeather',  cat: 'visuals',  status: 'Visual Modding',         desc: 'Environment engine synchronizing real-world weather data with in-game atmospheric shaders using custom LUTs.', tags: ['HLSL', 'Python', 'C#', 'Game Design'] },
+            { title: 'Zinthyn_Radio',          cat: 'visuals',  status: 'Communication Protocol', desc: 'Spatialized VOIP communication system with simulated radio interference, frequency encryption, and real-time audio processing.', tags: ['WebRTC', 'TypeScript', 'VOIP'] },
+            { title: 'Zinthyn_Multicharacter', cat: 'systems',  status: 'Identity Engine',        desc: 'Seamless character selection interface with dynamic camera transitions and high-performance metadata loading.', tags: ['React', 'Lua', 'UX Design'] }
+        ];
+
+        function renderProjects(filter = 'all') {
+            const grid = document.getElementById('projects-grid');
+            grid.innerHTML = PROJECTS.map((p, i) => {
+                if (filter !== 'all' && p.cat !== filter) return '';
+                return `
+                    <article onclick="openProjectModal(${i})" class="sketch-card p-5 bg-[#f6f3ec] flex flex-col justify-between cursor-pointer group">
+                        <div class="min-w-0">
+                            <span class="inline-block px-2 py-0.5 rounded border border-[#141414] bg-white font-mono text-[10px] font-bold uppercase text-[#e62e2d] mb-3">${p.status}</span>
+                            <h3 class="font-display text-lg font-extrabold text-[#141414] mb-1.5 leading-snug">${p.title}</h3>
+                            <p class="text-[#66635b] text-xs leading-relaxed line-clamp-2 mb-4">${p.desc}</p>
+                        </div>
+                        <div class="pt-3 border-t border-dashed border-[#141414]/25 flex items-center justify-between gap-2">
+                            <div class="flex flex-wrap gap-1">${p.tags.slice(0, 2).map(t => `<span class="px-1.5 py-0.5 bg-white border border-[#141414]/30 rounded font-mono text-[10px]">${t}</span>`).join('')}</div>
+                            <span class="font-mono text-[11px] font-bold text-[#141414] group-hover:text-[#e62e2d] shrink-0">Decrypt &rarr;</span>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function filterProjects(cat, btn) {
+            playPaperRustle();
+            document.querySelectorAll('.proj-tab').forEach(b => b.classList.remove('sketch-btn-ink'));
+            btn.classList.add('sketch-btn-ink');
+            renderProjects(cat);
+        }
+
+        function openProjectModal(i) {
+            playPaperRustle();
+            const p = PROJECTS[i];
+            document.getElementById('pm-status').textContent = p.status;
+            document.getElementById('pm-title').textContent = p.title;
+            document.getElementById('pm-desc').textContent = p.desc;
+            document.getElementById('pm-tags').innerHTML = p.tags.map(t => `<span class="px-2.5 py-1 rounded-md border-2 border-[#141414] bg-[#f6f3ec] font-mono text-xs font-bold">${t}</span>`).join('');
+            document.getElementById('project-modal').classList.add('open');
+        }
+        function closeProjectModal() { document.getElementById('project-modal').classList.remove('open'); }
+
+        function openLightbox(src, caption) {
+            playPaperRustle();
+            document.getElementById('lb-img').src = src;
+            document.getElementById('lb-caption').textContent = caption;
+            document.getElementById('lightbox-modal').classList.add('open');
+        }
+        function closeLightbox() { document.getElementById('lightbox-modal').classList.remove('open'); }
+
+        let booting = false;
+        function runKernelBoot() {
+            if (booting) return;
+            booting = true;
+            playPaperRustle();
+            const out = document.getElementById('kernel-output');
+            out.classList.remove('hidden');
+            out.innerHTML = '';
+            const lines = [
+                '[00.01s] Mounting core.lua // Zinthyn_OS',
+                '[00.16s] Establishing Uplink -> Serbia (44.7866° N)',
+                '[00.31s] Anti-Exploit Shield: ACTIVE',
+                '[00.45s] Boot Sequence Complete.'
+            ];
+            lines.forEach((l, i) => {
+                setTimeout(() => {
+                    const d = document.createElement('div');
+                    d.className = i === 3 ? 'text-[#34d399] font-bold' : 'text-zinc-300';
+                    d.textContent = l;
+                    out.appendChild(d);
+                    if (i === lines.length - 1) booting = false;
+                }, i * 240);
+            });
+        }
+
+        function initCompareSlider() {
+            const box = document.getElementById('compare-box');
+            const after = document.getElementById('compare-after');
+            const div = document.getElementById('compare-divider');
+            let drag = false;
+            const move = (x) => {
+                const r = box.getBoundingClientRect();
+                const pct = Math.max(2, Math.min(98, ((x - r.left) / r.width) * 100));
+                after.style.clipPath = `inset(0 0 0 ${pct}%)`;
+                div.style.left = pct + '%';
+            };
+            box.addEventListener('mousedown', e => { drag = true; move(e.clientX); });
+            window.addEventListener('mousemove', e => { if (drag) move(e.clientX); });
+            window.addEventListener('mouseup', () => { drag = false; });
+            box.addEventListener('touchstart', e => { drag = true; if (e.touches[0]) move(e.touches[0].clientX); }, { passive: true });
+            window.addEventListener('touchmove', e => { if (drag && e.touches[0]) move(e.touches[0].clientX); }, { passive: true });
+            window.addEventListener('touchend', () => { drag = false; });
+        }
+
+        function sendPostcard(e) {
+            e.preventDefault();
+            playPaperRustle();
+            document.getElementById('postcard-form').classList.add('hidden');
+            document.getElementById('postcard-stamped').classList.remove('hidden');
+            showToast('Postcard stamped & dispatched!');
+        }
+        function resetPostcard() {
+            document.getElementById('postcard-form').reset();
+            document.getElementById('postcard-form').classList.remove('hidden');
+            document.getElementById('postcard-stamped').classList.add('hidden');
+        }
+
+        function copyDiscord() {
+            const ta = document.createElement('textarea');
+            ta.value = 'Zinthyn.';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+            showToast('Copied Discord: Zinthyn.');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('opacity-0', '-translate-y-2');
+            clearTimeout(t._tm);
+            t._tm = setTimeout(() => t.classList.add('opacity-0', '-translate-y-2'), 2200);
+        }
+
+        function toggleMobileNav(force) {
+            const m = document.getElementById('mobile-nav');
+            const open = typeof force === 'boolean' ? force : m.classList.contains('hidden');
+            m.classList.toggle('hidden', !open);
+        }
+
+        /* ==========================================================================
+           7. PRELOADER, TELEMETRY COUNTERS, MATRIX EASTER EGG & KEYS
+           ========================================================================== */
+        function runPreloader() {
+            let pct = 0;
+            const bar = document.getElementById('preload-bar');
+            const txt = document.getElementById('preload-pct');
+            const btn = document.getElementById('enter-btn');
+            const iv = setInterval(() => {
+                pct = Math.min(100, pct + Math.floor(Math.random() * 16 + 10));
+                bar.style.width = pct + '%';
+                txt.textContent = pct + '%';
+                if (pct >= 100) {
+                    clearInterval(iv);
+                    btn.classList.remove('opacity-0', 'pointer-events-none');
+                }
+            }, 90);
+        }
+
+        function enterCorridor() {
+            unlockWebAudio();
+            soundEnabled = true;
+            document.getElementById('sound-icon').className = 'fa-solid fa-volume-high text-[#e62e2d]';
+            document.getElementById('sound-label').textContent = 'SFX On';
+            playPaperRustle();
+            const pre = document.getElementById('preloader');
+            pre.style.opacity = '0';
+            setTimeout(() => pre.style.display = 'none', 500);
+        }
+
+        function initCounters() {
+            const BASE_VIEWS = 1743, BASE_CLICKS = 3244;
+            let v = parseInt(localStorage.getItem('zin_views') || '0', 10);
+            let c = parseInt(localStorage.getItem('zin_clicks') || '0', 10);
+            if (!sessionStorage.getItem('zin_v')) {
+                v++; localStorage.setItem('zin_views', v); sessionStorage.setItem('zin_v', '1');
+            }
+            document.getElementById('view-count').textContent = (BASE_VIEWS + v).toLocaleString();
+            document.getElementById('click-count').textContent = (BASE_CLICKS + c).toLocaleString();
+            document.addEventListener('click', () => {
+                c++; localStorage.setItem('zin_clicks', c);
+                const el = document.getElementById('click-count');
+                el.textContent = (BASE_CLICKS + c).toLocaleString();
+                el.style.color = '#e62e2d';
+                setTimeout(() => el.style.color = '', 150);
+            });
+            setInterval(() => {
+                document.getElementById('ping-text').textContent = `STATUS: ${Math.floor(Math.random() * 7 + 8)}ms`;
+            }, 3500);
+        }
+
+        let matrixRunning = false;
+        function triggerMatrixRain() {
+            if (matrixRunning) return;
+            matrixRunning = true;
+            const c = document.getElementById('matrix-canvas');
+            const ctx = c.getContext('2d');
+            c.style.display = 'block';
+            c.width = window.innerWidth; c.height = window.innerHeight;
+            const chars = '01ZINTHYN@#$%';
+            const fs = 16;
+            const drops = Array(Math.floor(c.width / fs)).fill(1);
+            const iv = setInterval(() => {
+                ctx.fillStyle = 'rgba(246, 243, 236, 0.14)';
+                ctx.fillRect(0, 0, c.width, c.height);
+                ctx.fillStyle = '#e62e2d';
+                ctx.font = fs + 'px JetBrains Mono, monospace';
                 drops.forEach((y, i) => {
-                    const txt = chars[Math.floor(Math.random() * chars.length)];
-                    ctx.fillText(txt, i * fontSize, y * fontSize);
-                    if (y * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                    ctx.fillText(chars[Math.floor(Math.random() * chars.length)], i * fs, y * fs);
+                    if (y * fs > c.height && Math.random() > 0.96) drops[i] = 0;
                     drops[i]++;
                 });
-            }, 33);
-            setTimeout(() => { clearInterval(mInt); canvas.style.display = 'none'; }, 10000);
+            }, 35);
+            setTimeout(() => { clearInterval(iv); c.style.display = 'none'; matrixRunning = false; }, 6000);
         }
 
-        document.getElementById('cli-in').addEventListener('keydown', (e) => {
-            if(e.key === 'Enter') {
-                const cmd = e.target.value.toLowerCase().trim();
-                e.target.value = '';
-                if(cmd === 'matrix') startMatrix();
-                else if(cmd === '/help') alert('COMMANDS: /homepage, /aboutme, /skills, /presets, /projects, /contactme, matrix');
-                else if(cmd.includes('home')) document.getElementById('home').scrollIntoView();
-                else if(cmd.includes('project')) document.getElementById('projects').scrollIntoView();
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                closeProjectModal();
+                closeLightbox();
+                if (currentRoom) exitToCorridor();
+            } else if ((e.key === 'm' || e.key === 'M') && !['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) {
+                triggerMatrixRain();
+            } else if (!currentRoom && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+                targetZ = Math.max(MIN_Z, Math.min(MAX_Z, targetZ + (e.key === 'ArrowUp' ? -2.2 : 2.2)));
+                syncScrubber();
             }
         });
 
-        setInterval(() => {
-            document.getElementById('ping').innerText = `STATUS: ${Math.floor(Math.random()*7+8)}ms // ENCRYPTED`;
-        }, 4000);
+        window.onload = function () {
+            init3DWorld();
+            renderProjects('all');
+            initCompareSlider();
+            initCounters();
+            runPreloader();
+        };
     </script>
 </body>
 </html>
